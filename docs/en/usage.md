@@ -54,7 +54,7 @@ if __name__ == "__main__":
 
 ### Coordinate conversion and periodic boundary conditions (PBC)
 
-Convert Direct coordinates and Cartesian coordinates using the lattice matrix. The shortest periodic displacement is calculated in fractional coordinates and converted back to Cartesian coordinates before evaluating its Euclidean norm in ångströms.
+`get_shortest_pbc_direct_vector()` ranks periodic images by their lengths in fractional coordinates. Use `VaspPoscar.minimum_image_vector()` or `VaspPoscar.periodic_distance()` to rank images by Cartesian distance. For skewed cells, the choice of image can differ.
 
 ```python
 import numpy as np
@@ -78,6 +78,34 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+```
+
+### Periodic geometry with a supplied lattice
+
+`poscar.conv_direct_to_cartesian()` and `poscar.conv_cartesian_to_direct()` use the lattice from the loaded POSCAR.
+For a generated or deformed cell, pass its lattice to `VaspPoscar.direct_to_cartesian(coords, lattice)` or
+`VaspPoscar.cartesian_to_direct(coords, lattice)`.
+
+`wrap_direct()` folds fractional coordinates into `[0, 1)`, and `wrap_cartesian()` returns the corresponding Cartesian
+positions in ångströms. The example applies a 0.1 Å lower bound to every atom pair, including across periodic boundaries.
+Use a mapping such as `{"O-Si": 1.0}` to set a pair-specific bound.
+
+```python
+from vasp_util.vasp_poscar import VaspPoscar
+
+poscar = VaspPoscar("POSCAR")
+cell = poscar.get_lattice_vectors()
+fractional = poscar.get_coords_direct()
+cartesian = VaspPoscar.direct_to_cartesian(fractional, cell)
+wrapped = VaspPoscar.wrap_cartesian(cartesian, cell)
+valid, shortest = VaspPoscar.check_pair_distances(
+    poscar.get_atom_indices(),
+    wrapped,
+    cell,
+    {},
+    fallback=0.1,
+)
+print(valid, shortest)
 ```
 
 ## 2. Neighbor search and coordination environments

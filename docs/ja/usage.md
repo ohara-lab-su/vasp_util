@@ -80,7 +80,34 @@ if __name__ == "__main__":
     main()
 ```
 
-`get_shortest_pbc_direct_vector()` は Direct 座標で最短像変位を求めます。距離を Å で得るには、格子行列を使って Cartesian に変換した後にノルムを計算します。単純な Direct 座標差のノルムは一般には Å 単位の距離ではありません。
+`get_shortest_pbc_direct_vector()` は分率座標上の長さで周期画像を選びます。直交距離で画像を比較するには、`VaspPoscar.minimum_image_vector()` または `VaspPoscar.periodic_distance()` を使います。斜交セルでは選ばれる画像が異なる場合があります。
+
+### 指定した格子で周期セルの幾何演算を行う
+
+`poscar.conv_direct_to_cartesian()` と `poscar.conv_cartesian_to_direct()` は、読み込んだ POSCAR の格子を使います。
+生成・変形したセルを扱う場合は、`VaspPoscar.direct_to_cartesian(coords, lattice)` や
+`VaspPoscar.cartesian_to_direct(coords, lattice)` にその格子を渡します。
+
+`wrap_direct()` は分率座標を `[0, 1)` に収め、`wrap_cartesian()` は対応する直交座標を Å で返します。
+次の例では、周期境界を含めてすべての原子対に 0.1 Å の下限を適用します。元素対ごとの下限には `{"O-Si": 1.0}` のような辞書を使えます。
+
+```python
+from vasp_util.vasp_poscar import VaspPoscar
+
+poscar = VaspPoscar("POSCAR")
+cell = poscar.get_lattice_vectors()
+fractional = poscar.get_coords_direct()
+cartesian = VaspPoscar.direct_to_cartesian(fractional, cell)
+wrapped = VaspPoscar.wrap_cartesian(cartesian, cell)
+valid, shortest = VaspPoscar.check_pair_distances(
+    poscar.get_atom_indices(),
+    wrapped,
+    cell,
+    {},
+    fallback=0.1,
+)
+print(valid, shortest)
+```
 
 ## 2. 近接原子・配位環境を調べる
 
