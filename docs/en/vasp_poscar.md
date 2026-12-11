@@ -316,39 +316,28 @@ Returns:
 
 **Source location:** L341–L349（添付版）。
 
-### `conv_direct_to_cartesian`
+### `conv_direct_to_cartesian(direct_vec)`
 
-```python
-def conv_direct_to_cartesian(self, direct_vec)
-```
+Converts fractional coordinates to Cartesian coordinates (Å) using the lattice from the loaded POSCAR.
 
-**Original docstring (source language)**
+### `conv_cartesian_to_direct(cartesian_vec)`
 
-```text
-lattice には scale が入っている前提
-```
+Converts Cartesian coordinates (Å) to fractional coordinates using the lattice from the loaded POSCAR.
 
-**Return expressions (static extraction):** `direct_vec @ self._lattice`
+### Coordinate conversion and periodic geometry with a supplied lattice
 
-**Source location:** L351–L353（添付版）。
+| Method | Behavior |
+| --- | --- |
+| `direct_to_cartesian(coords, lattice)` | Converts fractional coordinates to Cartesian coordinates (Å). |
+| `cartesian_to_direct(coords, lattice)` | Converts Cartesian coordinates (Å) to fractional coordinates. |
+| `validate_periodic_cell(cell)` | Checks lattice shape and determinant. |
+| `wrap_direct(coords)` | Folds fractional coordinates into `[0, 1)` and returns a new array. |
+| `wrap_cartesian(coords, cell)` | Folds positions into the supplied cell and returns Cartesian coordinates (Å). |
+| `minimum_image_vector(a, b, cell, search_radius=1)` | Ranks images within the search range by Cartesian distance and returns the shortest displacement (Å). |
+| `periodic_distance(a, b, cell, search_radius=1)` | Returns the length of the shortest displacement (Å). |
+| `check_pair_distances(symbols, positions, cell, minimums, fallback=None)` | Checks element-pair distance bounds and returns the result and the shortest distance examined (Å). |
 
-### `conv_cartesian_to_direct`
-
-```python
-def conv_cartesian_to_direct(self, cartesian_vec)
-```
-
-**Original docstring (source language)**
-
-```text
-lattice には scale が入っている前提
-```
-
-**Calls (static AST extraction):** `np.linalg.inv`
-
-**Return expressions (static extraction):** `cartesian_vec @ inv_lattice`
-
-**Source location:** L355–L358（添付版）。
+Store the three lattice vectors as rows of a 3×3 matrix. The compatibility functions remain available from `vasp_util.util.cell_geometry`.
 
 ### `get_elements`
 

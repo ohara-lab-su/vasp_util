@@ -1,7 +1,21 @@
 # Changelog
 
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ohara-lab-su/vasp_util/blob/main/CHANGELOG.md)
-[![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://github.com/ohara-lab-su/vasp_util/blob/main/CHANGELOG.ja.md)
+[![en](https://img.shields.io/badge/lang-en-red.svg)](CHANGELOG.md)
+[![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](CHANGELOG.ja.md)
+
+[![GitHub](https://img.shields.io/badge/GitHub-ohara--lab--su%2Fvasp_util-181717?logo=github)](https://github.com/ohara-lab-su/vasp_util/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/en/)
+[![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
+
+## v0.0.10 - 2026-12-11
+
+- Exposed coordinate conversion for a supplied lattice, lattice validation, periodic wrapping, minimum-image searches, and element-pair distance checks directly on `VaspPoscar`.
+- Kept the import paths and arguments of existing `vasp_util.util.cell_geometry` functions. Coordinate conversion and periodic geometry share the `VaspPoscar` implementation.
+- Updated the Japanese and English READMEs, usage guides, and API references to explain conversion with a loaded POSCAR lattice or a supplied lattice.
+
+## v0.0.9 - 2026-10-28
+
+- Exported `run_vasp` from the package root.
 
 ## v0.0.8 - 2026-10-28
 

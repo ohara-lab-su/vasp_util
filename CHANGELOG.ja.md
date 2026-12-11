@@ -1,7 +1,21 @@
 # 変更履歴
 
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ohara-lab-su/vasp_util/blob/main/CHANGELOG.md)
-[![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://github.com/ohara-lab-su/vasp_util/blob/main/CHANGELOG.ja.md)
+[![en](https://img.shields.io/badge/lang-en-red.svg)](CHANGELOG.md)
+[![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](CHANGELOG.ja.md)
+
+[![GitHub](https://img.shields.io/badge/GitHub-ohara--lab--su%2Fvasp_util-181717?logo=github)](https://github.com/ohara-lab-su/vasp_util/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/ja/)
+[![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
+
+## v0.0.10 - 2026-12-11
+
+- `VaspPoscar` から、指定した格子での座標変換・格子の検査・周期セルへの折り返し・最短周期画像の探索・元素対ごとの下限距離の検査を直接利用できるようにしました。
+- `vasp_util.util.cell_geometry` の既存関数は、従来の import パスと引数で利用できます。座標変換と周期境界処理は `VaspPoscar` と同じ実装を使います。
+- 日英の README、使用ガイド、API リファレンスに、読み込んだ格子を使う変換と、明示した格子を使う変換を記載しました。
+
+## v0.0.9 - 2026-10-28
+
+- パッケージ直下から `run_vasp` を利用できるようにしました。
 
 ## v0.0.8 - 2026-10-28
 

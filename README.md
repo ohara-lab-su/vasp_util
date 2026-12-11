@@ -56,9 +56,9 @@ alternatives.
   distance-sorted neighbors, displacements of identically indexed sites between structures, threshold-based jump
   detection, and site-motion analysis across MD snapshots. Corresponding site indices are assumed to identify the same
   atoms.
-- **Periodic-cell geometry:** `cell_geometry` supplies cell volumes, coordinate conversion, wrapping, periodic-image
-  searches, and pair-specific minimum-distance checks. `minimum_image_vector` searches a finite range of lattice images
-  using Cartesian distances.
+- **Periodic-cell geometry:** `VaspPoscar` provides coordinate conversion for a supplied lattice, periodic wrapping,
+  minimum-image searches, and element-pair distance checks. `minimum_image_vector()` compares Cartesian lengths over
+  a finite range of lattice shifts. Existing `vasp_util.util.cell_geometry` functions remain available.
 - **INCAR and KPOINTS:** `VaspIncar` combines pymatgen's `Incar` data model with the original file lines to edit tags
   while retaining comments and much of the existing layout. `VaspKpoints` uses pymatgen's `Kpoints` to manage
   Gamma/Monkhorst-Pack meshes, shifts, and comments. Both support configurable automatic writing.
@@ -92,7 +92,7 @@ Existing ASE/pymatgen implementations can replace internal routines where they p
 Equivalence must be checked at the level of coordinate conventions, atom indexing, periodic boundaries, file
 preservation, exceptions, and return values—not merely function names. In particular,
 `VaspPoscar.apply_pbc_shortest_direct_vector` compares candidate lengths in fractional coordinates, whereas
-`cell_geometry.minimum_image_vector` compares Cartesian lengths. These implementations need not agree for skewed cells;
+`VaspPoscar.minimum_image_vector` compares Cartesian lengths. These implementations need not agree for skewed cells;
 this is a limitation of the current code, not a claim of a distinct physical definition.
 
 ## Execution-script architecture in v0.0.8

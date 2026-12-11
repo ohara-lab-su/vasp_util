@@ -313,39 +313,28 @@ Returns:
 
 **ソース位置:** L341–L349（添付版）。
 
-### `conv_direct_to_cartesian`
+### `conv_direct_to_cartesian(direct_vec)`
 
-```python
-def conv_direct_to_cartesian(self, direct_vec)
-```
+読み込んだ POSCAR の格子を使い、分率座標を直交座標（Å）に変換します。
 
-**既存 docstring（原文）**
+### `conv_cartesian_to_direct(cartesian_vec)`
 
-```text
-lattice には scale が入っている前提
-```
+読み込んだ POSCAR の格子を使い、直交座標（Å）を分率座標に変換します。
 
-**return 式（静的抽出）:** `direct_vec @ self._lattice`
+### 指定した格子を使う座標変換と周期境界処理
 
-**ソース位置:** L351–L353（添付版）。
+| メソッド | 動作 |
+| --- | --- |
+| `direct_to_cartesian(coords, lattice)` | 指定した格子で分率座標を直交座標（Å）に変換する。 |
+| `cartesian_to_direct(coords, lattice)` | 指定した格子で直交座標（Å）を分率座標に変換する。 |
+| `validate_periodic_cell(cell)` | 格子行列の形状と行列式を検査する。 |
+| `wrap_direct(coords)` | 分率座標を `[0, 1)` に折り返し、新しい配列を返す。 |
+| `wrap_cartesian(coords, cell)` | 指定したセルに位置を折り返し、直交座標（Å）を返す。 |
+| `minimum_image_vector(a, b, cell, search_radius=1)` | 探索範囲内の画像を直交距離で比較し、最短変位（Å）を返す。 |
+| `periodic_distance(a, b, cell, search_radius=1)` | 最短変位の長さ（Å）を返す。 |
+| `check_pair_distances(symbols, positions, cell, minimums, fallback=None)` | 元素対別の距離下限を検査し、合否と検査した対の最短距離（Å）を返す。 |
 
-### `conv_cartesian_to_direct`
-
-```python
-def conv_cartesian_to_direct(self, cartesian_vec)
-```
-
-**既存 docstring（原文）**
-
-```text
-lattice には scale が入っている前提
-```
-
-**呼び出す関数・メソッド（静的抽出）:** `np.linalg.inv`
-
-**return 式（静的抽出）:** `cartesian_vec @ inv_lattice`
-
-**ソース位置:** L355–L358（添付版）。
+格子ベクトルは 3×3 行列の各行に配置します。互換用のモジュール関数は `vasp_util.util.cell_geometry` から引き続き利用できます。
 
 ### `get_elements`
 

@@ -45,8 +45,8 @@ pymatgen の機能は以前の想定以上に充実していました。その�
   の単一倍率、負の体積指定、3成分倍率、Selective dynamics 行を考慮して座標を読み込みます。
 - **構造・MD の解析** — `VaspPoscarAnalyzer` は原子間距離、元素を指定した近接原子、距離順の近傍、二つの構造間の同一番号サイトの変位、しきい値によるジャンプ判定、MD
   ステップ列でのジャンプ探索・サイト追跡を扱います。原子の対応付けは基本的に同じサイト番号を前提とします。
-- **周期セルの幾何演算** — `cell_geometry` は体積、座標変換、折り返し、周期画像探索、原子対ごとの下限距離検査を提供します。
-  `minimum_image_vector` は直交座標の距離を評価して有限範囲の格子シフトを探索します。
+- **周期セルの幾何演算** — `VaspPoscar` のメソッドで、指定した格子に対する座標変換、周期セルへの折り返し、周期画像探索、原子対ごとの下限距離検査を行えます。
+  `minimum_image_vector()` は有限範囲の格子シフトを直交距離で比較します。既存の `vasp_util.util.cell_geometry` の関数も引き続き利用できます。
 - **INCAR・KPOINTS** — `VaspIncar` は pymatgen の `Incar` と元ファイルのテキスト行を併用し、コメントや行構成をなるべく保ちながらタグを編集します。
   `VaspKpoints` は pymatgen の `Kpoints` を使い、Gamma/Monkhorst-Pack の格子、シフト、コメントを管理します。どちらも自動保存の設定を持ちます。
 - **POTCAR** — `VaspPotcarBuilder` はローカルに用意した PAW データセットから、元素ごとに定義された候補の優先順位と実在ファイルに基づいて
@@ -73,7 +73,7 @@ pymatgen の機能は以前の想定以上に充実していました。その�
 
 内部の計算を ASE/pymatgen
 に置き換えられる箇所があれば、置き換えることに支障はありません。ただし、同等性はメソッド名ではなく、座標系、原子番号、周期境界条件、ファイル保持、例外・戻り値まで比較して判断する必要があります。特に
-`VaspPoscar.apply_pbc_shortest_direct_vector` は分率座標で候補の長さを比較しており、`cell_geometry.minimum_image_vector`
+`VaspPoscar.apply_pbc_shortest_direct_vector` は分率座標で候補の長さを比較しており、`VaspPoscar.minimum_image_vector`
 の直交座標距離による探索とは、非直交セルで必ずしも同じ結果になりません。この違いは現在の実装上の注意点です。
 
 ## v0.0.8 における実行スクリプトの構成
