@@ -29,14 +29,17 @@ if __name__ == "__main__":
     subprocess.run(["sleep", "5"], check=True)
     subprocess.run(["ls", "-la", "./"], check=True)
 
-    # デフォルト引数も省略せず明示する。
+    # 退避して次回用 POSCAR を作る場合は postprocess_mode=True に切り替える。
+    # 固定の退避先を使う場合は log_dir_vasp に未使用の場所を指定する。
+    # run_mode が None の場合は config.yml の設定（local、mpi など）を使う。
     run_vasp(
         config=config,
         vasp_log=vasp_log,
         vasp_incar=vasp_incar,
         log_dir_vasp=None,
+        # log_dir_vasp=config.dft_log_dir,  # 上の行に代えて未使用の退避先を指定する。
         run_mode=None,
-        postprocess_mode=True,
+        postprocess_mode=False,
         msg=msg,
         logger=logger,
     )

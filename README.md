@@ -69,9 +69,9 @@ alternatives.
   sigma→0), positions, forces, and atomic and total magnetic moments. It raises an exception when its completion check
   fails.
 - **Execution and result handling:** `Vasp` coordinates input preparation, INCAR/KPOINTS settings, local/MPI/job-command
-  execution, result collection and backup, continuation from CONTCAR, and CFG conversion. `VaspLog` manages logs,
+  execution, result collection and backup, and continuation from CONTCAR. `VaspLog` manages logs,
   including copying and organizing ordinary and `.gz` files.
-- **RMC_POT interchange:** `poscar2cfg` and related functions convert POSCAR/CONTCAR-like files into RMC_POT CFG.
+- **RMC_POT interchange:** With `rmc_dft` installed, `poscar2cfg` and related functions use it to convert POSCAR or CONTCAR into RMC_POT CFG.
   The format-specific mapping uses half-sized CFG cell vectors and transforms fractional coordinates as `2f−1`.
   Utilities also handle XDATCAR extraction and assist with VASP4-to-VASP5 POSCAR conversion.
 
@@ -116,8 +116,7 @@ The implemented division of responsibilities is:
 
 The launcher preserves the prior standalone script's `sleep 5` and `ls -la ./` commands used as a Fugaku cache
 workaround. Edit or remove these commands locally as needed. The launcher passes `log_dir_vasp=None`, `run_mode=None`,
-and `postprocess_mode=True` explicitly; the runner determines the log directory and resolves the run mode from
-`config.run_mode`.
+and `postprocess_mode=False` explicitly. The run mode follows `config.run_mode`. Enable postprocessing to archive the run before updating the relaxed structure.
 
 ### Installing editable templates
 
@@ -140,8 +139,18 @@ not make locally edited templates auto-updating.
 
 ## Notes on use
 
-Some POSCAR/CFG conversion paths assume particular line layouts and Direct coordinates. Displacements between MD
+The `rmc_dft` POSCAR-to-CFG conversion reads both Direct and Cartesian coordinates through `VaspPoscar`. Displacements between MD
 snapshots assume consistent atom indexing and do not reconstruct unwrapped trajectories over multiple steps. Check that
 the selected routines match the input format and cell geometry before using their results in analysis.
 
 See the [documentation](https://ohara-lab-su.github.io/vasp_util/) for API details and examples.
+
+## Standalone runs and the next input
+
+`VaspPoscar` reads POSCAR and CONTCAR. For Cartesian input, it applies the scale to the lattice and positions and calls the existing `conv_cartesian_to_direct()` method. RMC-DFT uses the resulting fractional coordinates with the established CFG equations and format in `rmc_dft.util.poscar2cfg`. In standalone VASP use, `Vasp.run()` executes the calculation. Call `Vasp.postprocess()` explicitly to archive the results and save the structure for the next run.
+
+Set `postprocess_mode=True` in the standalone launcher to archive the run and save the relaxed structure as `POSCAR` and a named `.vasp` file. If `log_dir_vasp` is omitted, the runner selects the next number from the `logN_dft` history. To archive files only, call `Vasp.backup(log_dir=...)`. For coupled runs, `rmc_dft` assigns the shared archive numbers.
+
+Archiving preserves the `POSCAR` used for the calculation before that file is updated. The default archive list does not include the standalone `vasp_init.py`.
+
+[Standalone run and continuation guide](docs/en/usage.md)

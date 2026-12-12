@@ -13,13 +13,13 @@ def next_log_dir_name(
     log_index_width: Optional[int] = None,
 ) -> str:
     """
-    既存のログディレクトリ（log<整数>_(rmc|dft)）から「次に使う」ログ名を決める。
+    指定した種別のログディレクトリから「次に使う」ログ名を決める。
 
-    本関数は、RMC と DFT の実行回数が一致しない（RMC を収束まで複数回回す）状況でも、
-    ログディレクトリ名を単一の通し番号で一意に管理するための補助である。
+    単独 VASP の runner は stage="dft" を指定する。
+    RMC と VASP 共通の通し番号は rmc_dft 側で決める。
 
     目的：
-      - 既存の "log<整数>_(rmc|dft)" を走査し、最大の <整数> を見つける
+      - 既存の "log<整数>_<stage>" を走査し、最大の <整数> を見つける
       - 次番号として (最大値 + 1) を採用する
       - suffix として stage（"rmc" または "dft"）を付与する
 
@@ -37,7 +37,7 @@ def next_log_dir_name(
 
     Args:
         stage (str):
-            "rmc" または "dft" を想定する。戻り値の suffix にそのまま使う。
+            走査対象と出力の両方で使用する種別の接尾辞。
         log_index_width (Optional[int]):
             ゼロ埋め幅の基本値。
             None の場合は既存ログ幅に追従する。
@@ -45,14 +45,14 @@ def next_log_dir_name(
     Returns:
         str:
             次に作成するログディレクトリ名。
-            例： "log004_rmc", "log03_dft", "log1000_rmc"
+            例： "log004_dft"
 
     Notes:
         - 走査対象はカレントディレクトリ直下のディレクトリ名のみ。
-        - 既存ログが存在しない場合、次番号は 1 とする。
+        - 既存ログが存在しない場合、次番号は 0 とする。
         - stage 自体の妥当性チェック（"rmc"/"dft" 以外の拒否）はここでは行わない。
     """
-    pattern = re.compile(r"^log(\d+)_((rmc)|(dft))$")
+    pattern = re.compile(rf"log(\d+)_{re.escape(stage)}")
 
     max_index = -1
     max_width = 0
@@ -61,7 +61,7 @@ def next_log_dir_name(
         if not os.path.isdir(name):
             continue
 
-        m = pattern.match(name)
+        m = pattern.fullmatch(name)
         if m is None:
             continue
 
@@ -95,18 +95,16 @@ def find_next_log_index(
     prefix: str,
     max_loop: int,
 ) -> Tuple[int, int]:
-    """
-    RMC-DFT 用
+    """既存の名前 prefixNN から次のログ番号と表示桁数を求める。
 
-    既存 prefixNN から
-      - 次に使うインデックス(next_index)
-      - 桁数(digits)
-    を返す。
+    たとえば log0 から log9 があれば次は log10、log00 と log01 があれば次は log02。
 
-    例:
-      log0, log1, ... log9 → 次 log10（桁は1→2へ自動昇格）
-      log00, log01 → 次 log02
-      log09 → 次 log10（桁は2を維持）
+    Args:
+        prefix: 数値部分の前にある共通の文字列。
+        max_loop: 予定の最大ループ回数。表示に必要な最小桁数の計算に使う。
+
+    Returns:
+        次の整数番号と、既存ログおよび予定回数から決まる桁数の組。
     """
     max_idx = -1
     max_existing_digits = 1

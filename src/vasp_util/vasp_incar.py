@@ -303,7 +303,6 @@ class VaspIncar:
 if __name__ == "__main__":
     import os
     from x_logger import XLogger
-    from rmc_dft.vasp.vasp_incar import VaspIncar  # 絶対インポート
 
     _logger = XLogger()
     incar_file = "INCAR"

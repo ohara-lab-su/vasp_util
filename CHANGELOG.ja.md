@@ -7,6 +7,33 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/ja/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
+## v0.1.0
+
+### この版の位置づけ
+
+VASP を `rmc_dft` から分離した後も、単独実行の後処理には RMC 用 CFG への変換が残り、パッケージは `rmc_util` に依存していました。また、単独用の `Config` に存在しない `cfg_name` を runner が参照しており、VASP 計算に成功しても後処理に進めない経路がありました。連成の旧変換経路では、`VaspPoscar` が扱える Direct／Cartesian の区別も CFG 生成に反映されていませんでした。
+
+**v0.1.0 は、3パッケージにわたる実行基盤の大規模改修のうち、VASP の単独実行・退避と連成用の構造読み込みを整えるマイナーリリースです。** VASP 専用の処理と POSCAR の読み書きを `vasp_util` に置き、CFG との相互変換を `rmc_dft` が接続します。
+
+### 構造変換で引き継いだ実装
+
+POSCAR・CONTCAR の読み込みは `VaspPoscar` に集約しました。Cartesian 入力は格子と座標に倍率を適用し、既存の `conv_cartesian_to_direct()` で分率座標に変換します。RMC-DFT はこの結果を使い、`rmc_dft.util.poscar2cfg` にある従来の式と書式で CFG を出力します。VASP の単独運用では `Vasp.run()` が計算を実行し、結果を退避して次回用の構造を保存する場合は `Vasp.postprocess()` を明示的に使います。
+
+### 変更点と互換性
+
+- 単独 VASP の自動退避先は `logN_dft` の履歴で採番します。RMC と DFT 共通の通し番号は `rmc_dft` が管理します。
+- POSCAR→CFG の入口を `poscar2cfg(cfg_name=..., poscar_name=...)` に統一し、旧公開名 `convert_to_cfg` を廃止しました。既存の `contcar2cfg()` と `vasp2cfg()` は入力名を指定して同じ変換を使います。
+- 単独実行から `rmc_util` への依存を外し、直接使用する ASE を依存関係に明記しました。単独用の設定だけで `Vasp.postprocess()` が処理できるようにし、出力の基底名には `config.vasp_name` を使います。
+- `Vasp.postprocess()` はVASP ログを退避し、緩和構造を `POSCAR` と名前付き `.vasp` に保存します。単独実行では `.cfg` を自動生成しなくなりました。連成の CONTCAR→CFG と既存の明示的な CFG 変換入口には `rmc_dft` が必要です。
+- 連成の変換は `VaspPoscar` で Direct・Cartesian を読み、同じ構造を同じ分率座標として渡します。逆方向の CFG→VASP では、分離前の `cfg2poscar()` を `rmc_util.util` で使います。
+- 単独 runner は `postprocess_mode=True` のときにログを退避し、続けて次回用 POSCAR を作ります。退避先を省略した場合は次のログ番号を使います。連成では `rmc_dft` が通し番号と退避先を指定します。 [使用ガイド](docs/ja/usage.md)
+
+### v0.0.10 から移行するとき
+
+- 単独起動の既定ではログ退避や次回用 POSCAR の作成を行いません。`postprocess_mode=True` で両方を有効にすると、入力 POSCAR を先に退避し、CONTCAR を次回用 POSCAR と名前付き .vasp に保存します。退避だけなら `Vasp.backup()`、RMC に渡す CFG が必要なら `rmc_dft` の変換を使います。
+- VASP 単独のログ番号は `logN_dft` の履歴で決まります。旧連成例の RMC と DFT をまたぐ連番は `rmc_dft` に引き継いでいます。単独の起動ファイルが読む `vasp_init.py` は従来の退避リストに含まれないため、必要な場合は別途保存してください。
+- 等価な Direct 入力と Cartesian 入力が連成側で同じ CFG になることと、RMC の中断後に更新済み POSCAR が VASP に渡ることをローカルで確認しました。中断と再開の確認には模擬エンジンを使いました。
+
 ## v0.0.10 - 2026-12-11
 
 - `VaspPoscar` から、指定した格子での座標変換・格子の検査・周期セルへの折り返し・最短周期画像の探索・元素対ごとの下限距離の検査を直接利用できるようにしました。

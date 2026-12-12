@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vasp-util"
-version = "0.0.10"
+version = "0.1.0"
 description = "Python utilities for VASP input preparation, atomic structure manipulation, and conversion of simulation files."
 authors = [
     { name = "Kengo NAKADA", email = "kengo.nakada@email.com" },
@@ -15,7 +15,7 @@ requires-python = ">=3.10"
 dependencies = [
     "xlogger-py",
     "packmol-util",
-    "rmc-util",
+    "ase",
     "pymatgen",
     "coloredlogs",
     "colorlog",

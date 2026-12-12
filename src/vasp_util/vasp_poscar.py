@@ -28,11 +28,11 @@ class VaspPoscar:
         poscar_path: str,
         verbose: bool = False,
     ) -> None:
-        """
-        POSCARAnalyzerの初期化。
+        """POSCAR ファイルを読み、格子と原子座標を設定する。
 
         Args:
-            poscar_path (str): POSCARファイルのパス。
+            poscar_path: 読み込む POSCAR 形式のファイルへのパス。
+            verbose: 従来の引数。現在の読み込みでは使わない。
         """
         self._filename: str = poscar_path
 
@@ -54,8 +54,11 @@ class VaspPoscar:
         self._read_poscar()
 
     def _read_poscar(self) -> None:
-        """
-        POSCARファイルを読み込んで構造情報を初期化する。
+        """POSCAR を読み、元素ブロック順の原子座標を分率座標で保持する。
+
+        倍率を格子に反映する。Cartesian 入力では座標にも倍率を反映し、拡大済み格子の逆行列を使って
+        分率座標に変換する。変換は conv_cartesian_to_direct() を共用し、
+        Direct 入力の座標値はそのまま保持する。元素記号行を含む VASP5 形式を読む。
         """
         with open(self._filename, "r") as f:
             lines = f.readlines()
@@ -150,9 +153,7 @@ class VaspPoscar:
         # Directへ変換する。Direct指定は無次元なので倍率を掛けない。
         # なお単一倍率s = 1.0では旧実装のこのバグは顕在化しない。
         if not self._is_direct:
-            coords = coords * self._scale_factors
-            inv_lattice = np.linalg.inv(self._lattice)
-            coords = coords @ inv_lattice
+            coords = self.conv_cartesian_to_direct(coords * self._scale_factors)
 
         # (注意) 内部座標は Direct で記録される
         self._coords_direct = coords
@@ -340,8 +341,8 @@ class VaspPoscar:
         return np.linalg.inv(self._lattice)
 
     def get_inv_lattice_vectors(self):
-        """scale も含めた"""
-        return np.linalg.inv(self._lattice)
+        """倍率適用済み格子の逆行列を返す。"""
+        return self.get_inv_lattice()
 
     def get_lattice_vectors(self) -> np.ndarray:
         """
@@ -670,7 +671,7 @@ class VaspPoscar:
             np.ndarray: 直交座標 (Å)
         """
         # index is 1-based; adjust to 0-based for internal access
-        return self._coords_direct[global_index - 1] @ self._lattice
+        return self.conv_direct_to_cartesian(self.get_direct_position(global_index))
 
     #
     # 内部座標 (site-index <--> global-index)

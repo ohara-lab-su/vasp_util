@@ -1,124 +1,16 @@
-# poscar2cfg — 実装に基づく API Reference
+# POSCAR 形式から RMC_POT の CFG への変換
 
-対象ソース: `poscar2cfg(3).py`。公開・非公開の定義を含みます。以下の条件分岐、戻り値式、例外は AST から機械的に抽出したもので、実行時の挙動を検証したものではありません。
+`vasp_util.util.poscar2cfg` は過去の VASP 向け import を維持します。変換には `rmc_dft` が必要です。新しいコードからは `rmc_dft.util.poscar2cfg` の関数を使えます。
 
-## function `contcar2cfg`
+POSCAR・CONTCAR の読み込みは `VaspPoscar` に集約しました。Cartesian 入力は格子と座標に倍率を適用し、既存の `conv_cartesian_to_direct()` で分率座標に変換します。RMC-DFT はこの結果を使い、`rmc_dft.util.poscar2cfg` にある従来の式と書式で CFG を出力します。VASP の単独運用では `Vasp.run()` が計算を実行し、結果を退避して次回用の構造を保存する場合は `Vasp.postprocess()` を明示的に使います。
 
-```python
-def contcar2cfg(cfg_name: str, logger: Optional[Any]=None)
-```
+| 関数 | 入力 | 出力 |
+| --- | --- | --- |
+| `poscar2cfg(cfg_name, poscar_name=None, logger=None)` | 指定したファイル。省略時は `POSCAR` | `<cfg_name>.cfg` |
+| `contcar2cfg(cfg_name, logger=None)` | 作業ディレクトリの `CONTCAR` | `<cfg_name>.cfg` |
+| `vasp2cfg(vasp_name, cfg_name=None, logger=None)` | `<vasp_name>.vasp` | `<cfg_name>.cfg`。省略時は `<vasp_name>.cfg` |
 
-**既存 docstring（原文）**
-
-```text
-2025.10.29 update CONTCAR タイプ対応
-コア部分を分離
-
-Args:
-    cfg_name (str):  CFG 保存用の名前
-    logger (str):
-
-Returns:
-```
-
-**呼び出す関数・メソッド（静的抽出）:** `convert_to_cfg`, `logger.info`, `logging.getLogger`
-
-**return 式（静的抽出）:** `convert_to_cfg('CONTCAR', cfg_name)`
-
-**主な条件分岐（静的抽出）:** `logger is None`
-
-**ソース位置:** L42–L64（添付版）。
-
-## function `poscar2cfg`
-
-```python
-def poscar2cfg(cfg_name: str, poscar_name: Optional[str]=None, logger: Optional[Any]=None) -> bool
-```
-
-**既存 docstring（原文）**
-
-```text
-2025.10.29 update CONTCAR タイプ対応
-コア部分を分離
-
-Args:
-    cfg_name (str): CFG 保存用の名前
-    poscar_name (str):
-    logger (Any):
-
-Returns:
-```
-
-**呼び出す関数・メソッド（静的抽出）:** `convert_to_cfg`, `logger.info`, `logging.getLogger`
-
-**return 式（静的抽出）:** `convert_to_cfg(f'{poscar_name}', cfg_name)`
-
-**主な条件分岐（静的抽出）:** `logger is None`; `poscar_name is None`
-
-**ソース位置:** L67–L95（添付版）。
-
-## function `vasp2cfg`
-
-```python
-def vasp2cfg(vasp_name: str, cfg_name: str=None, logger: Optional[Any]=None)
-```
-
-**既存 docstring（原文）**
-
-```text
-2025.10.29 update CONTCAR タイプ対応
-
-*) poscar2cfg ではなく vasp2cfg にしているのは
-   poscar --> xxx.cfg ではなく
-   xxx.vasp --> xxx.cfg を意図しているから
-
-Args:
-    cfg_name (str): cfg_name.vasp ファイルを読み込む(POSCAR相当)
-                    もし、cfg_name.vasp ファイルが存在しなければ
-                    CONTCAR を読み込む
-    vasp_name (str):
-    logger:
-
-Returns:
-```
-
-**呼び出す関数・メソッド（静的抽出）:** `convert_to_cfg`, `logger.info`, `logging.getLogger`
-
-**return 式（静的抽出）:** `convert_to_cfg(poscar_name=poscar_name, cfg_name=cfg_name)`
-
-**主な条件分岐（静的抽出）:** `logger is None`; `cfg_name is None`
-
-**ソース位置:** L98–L134（添付版）。
-
-## function `convert_to_cfg`
-
-```python
-def convert_to_cfg(poscar_name: str='POSCAR', cfg_name: str='aaa', logger: Optional[Any]=None) -> bool
-```
-
-**既存 docstring（原文）**
-
-```text
-name ファイルを中身 POSCAR/CONTCAR とみなして、そのファイルを cfg 形式にする
-
-Args:
-    poscar_name (str): この名前のファイルをそのまま読み込む
-    cfg_name (str): cfg_name.cfg として書き出す
-    logger (XLogger):
-
-Returns:
-```
-
-**呼び出す関数・メソッド（静的抽出）:** `cfg.close`, `datfile.split`, `datlines[2].split`, `datlines[3].split`, `datlines[4].split`, `datlines[6].split`, `datlines[lines].split`, `float`, `int`, `len`, `list`, `logger.error`, `logging.getLogger`, `map`, `np.zeros`, `open`, `os.path.exists`, `print`, `range`, `sum`, `tmp.read`
-
-**return 式（静的抽出）:** `True`; `False`
-
-**主な条件分岐（静的抽出）:** `logger is None`; `not os.path.exists(poscar_name)`
-
-**ソース位置:** L137–L312（添付版）。
-
-
-## Sphinx autodoc（ビルド時に最新ソースから生成）
+入力は元素記号行を含む VASP5 形式で、Direct と Cartesian のどちらも使えます。 CFG の型番号と原子順は POSCAR の元素ブロック順に対応します。各関数は成功時に `True`、入力を開けない場合に `False` を返します。入力形式の異常や出力エラーは例外になります。
 
 ```{automodule} vasp_util.util.poscar2cfg
 :members:

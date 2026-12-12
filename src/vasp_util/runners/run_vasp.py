@@ -21,7 +21,6 @@ from vasp_util import (
     VaspLog,
 )
 
-# from rmc_dft.util import next_log_dir_name as next_log_dir_name
 from vasp_util.util import next_log_dir_name as next_log_dir_name
 
 from x_logger import XLogger
@@ -34,10 +33,29 @@ def run_vasp(
     vasp_incar: Optional[VaspIncar] = None,
     log_dir_vasp: Optional[str] = None,  # backup_dir
     run_mode: Optional[str] = None,
-    postprocess_mode: bool = True,
+    postprocess_mode: bool = False,
     msg: Optional[str] = None,
     logger: Optional[Any] = None,
 ):
+    """VASP を一回起動し、指定時は成功後に退避と緩和構造の保存を行う。
+
+    後処理を有効にすると、退避先に結果と入力をコピーしてから POSCAR を更新する。
+    退避先を省略すると logN_dft の履歴から次の番号を選ぶ。退避対象には
+    統合用の rmc_vasp_init.py が含まれ、単独用の vasp_init.py は別途保存する。
+
+    Args:
+        config: VASP の設定。実行モードを省略した場合にも参照する。
+        vasp_log: VASP ログ管理。省略時は作成する。
+        vasp_incar: 設定済みの INCAR。省略時は作成する。
+        log_dir_vasp: 退避先。後処理を有効にして省略すると既存ログから採番する。
+        run_mode: Vasp.run() に渡す実行モード。省略時は設定を使う。
+        postprocess_mode: 成功後に Vasp.postprocess() を呼ぶ場合に True。既定値は False。
+        msg: VASP の開始ログに表示する番号などの文字列。
+        logger: ログの出力先。省略時は XLogger を作成する。
+
+    Raises:
+        SystemExit: VASP の実行または後処理が失敗した場合。
+    """
     if logger is None:
         logger = XLogger()
 
@@ -47,16 +65,15 @@ def run_vasp(
     if vasp_incar is None:
         vasp_incar = VaspIncar(config=config, logger=logger)
 
-    # VASP を動かす度に既存のRMC/DFTのフォルダを調査して countup する
-    if log_dir_vasp is None:
-        log_dir_vasp = next_log_dir_name("dft")
-
     vasp = Vasp(
         config=config,  # instance
         vasp_log=vasp_log,  # instance
         vasp_incar=vasp_incar,  # instance
         logger=logger,  # instance
     )
+
+    if postprocess_mode and log_dir_vasp is None:
+        log_dir_vasp = next_log_dir_name("dft")
 
     # -----------------------
     # このスクリプト自体をジョブで投げる。mpi だとジョブが システムの mpi run する
@@ -88,8 +105,7 @@ def run_vasp(
     if postprocess_mode:
         ret = vasp.postprocess(
             log_dir=log_dir_vasp,
-            cfg_name=config.cfg_name,
-        )  # BACKUP(loop番号き), CONTCAR --> POSCAR, aaa.cfg, aaa.vasp
+        )  # VASP の退避と緩和構造の保存を行う。
         if not ret:
             logger.error("**Error**: vasp postprocess failed")
             sys.exit(-1)
@@ -126,7 +142,8 @@ if __name__ == "__main__":
     subprocess.run(["sleep", "5"], check=True)
     subprocess.run(["ls", "-la", "./"], check=True)
 
-    # 保存フォルダ名はそれぞれの run_vasp 内部で決まる
+    # 退避と緩和構造の保存を行う場合は postprocess_mode=True を指定する。
+    # 固定の退避先を使う場合は log_dir_vasp=vasp_dir も指定する。
     # 動作モード(mpiなど)各種は config から設定を読み取る
     run_vasp(
         config=config_,
