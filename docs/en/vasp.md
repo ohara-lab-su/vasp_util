@@ -236,32 +236,7 @@ Returns:
 def postprocess(self, log_dir: Optional[str]=None, cfg_name: Optional[str]=None) -> bool
 ```
 
-**Original docstring (source language)**
-
-```text
-後処理
-
-1) DATA-collect
-2) BACKUP
-3) CONTCAR --> POSCAR
-4) CONTCAR --> CFG (for RMC_POT)
-
-
-Args:
-    log_dir (str): VASP_log_dir_name デフォルトは config() から dft_log_dir を取得
-    cfg_name (str): POSCAR -> cfg_name.cfg (デフォルトは config() から cfg_name を取得する)
-
-Returns:
-    bool:
-```
-
-**Calls (static AST extraction):** `os.path.exists`, `os.path.getsize`, `self._logger.error`, `self._logger.info`, `self._vasp_log.backup_result`, `self._vasp_log.collect_result`, `self.contcar2cfg`, `shutil.copyfile`
-
-**Return expressions (static extraction):** `True`; `False`
-
-**Principal conditions (static extraction):** `log_dir is None`; `cfg_name is None`; `not os.path.exists('CONTCAR') or os.path.getsize('CONTCAR') == 0`
-
-**Source location:** L329–L382（添付版）。
+`postprocess()` collects VASP results and copies a valid `CONTCAR` to `POSCAR` and `<cfg_name>.vasp`. It calls `backup(log_dir=...)` before copying the structure. If `log_dir` is omitted, it uses the configured `dft_log_dir`. RMC_DFT handles CFG conversion in coupled workflows.
 
 ### `backup`
 
@@ -387,20 +362,6 @@ Returns:
 **Return expressions (static extraction):** `True`
 
 **Source location:** L587–L608（添付版）。
-
-### `convert_to_cfg`
-
-```python
-@staticmethod
-```
-
-**Existing docstring:** なし（以下はコード構造からの機械的抽出であり、仕様を保証しません）。
-
-**Calls (static AST extraction):** `convert_to_cfg`
-
-**Return expressions (static extraction):** `True`
-
-**Source location:** L611–L615（添付版）。
 
 ### `contcar2cfg`
 

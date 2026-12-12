@@ -7,6 +7,33 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/en/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
 
+## v0.1.0
+
+### Why this release
+
+After VASP was split out of `rmc_dft`, standalone postprocessing still converted the relaxed structure to RMC CFG, and the package depended on `rmc_util`. The runner also accessed `cfg_name`, which the standalone `Config` does not define, so a successful VASP calculation could fail before postprocessing. The legacy coupled converter did not use `VaspPoscar` to distinguish Direct and Cartesian coordinates when generating CFG files.
+
+**Version 0.1.0 is the VASP-side minor release in a large three-package rework covering standalone execution, archiving, and structure transfer.** `vasp_util` owns VASP processing and POSCAR I/O. `rmc_dft` coordinates conversion between POSCAR and CFG.
+
+### Structure conversion carried forward
+
+`VaspPoscar` reads POSCAR and CONTCAR. For Cartesian input, it applies the scale to the lattice and positions and calls the existing `conv_cartesian_to_direct()` method. RMC-DFT uses the resulting fractional coordinates with the established CFG equations and format in `rmc_dft.util.poscar2cfg`. In standalone VASP use, `Vasp.run()` executes the calculation. Call `Vasp.postprocess()` explicitly to archive the results and save the structure for the next run.
+
+### Changes and compatibility
+
+- Automatic standalone VASP archiving uses the `logN_dft` history. The shared RMC and DFT sequence is managed by `rmc_dft`.
+- POSCAR-to-CFG conversion uses `poscar2cfg(cfg_name=..., poscar_name=...)`. The old public name `convert_to_cfg` was removed. The existing `contcar2cfg()` and `vasp2cfg()` entry points select the input file and use the same converter.
+- Standalone execution no longer depends on `rmc_util`. ASE is declared as a direct dependency. `Vasp.postprocess()` works with the standalone configuration and uses `config.vasp_name` as the output basename.
+- `Vasp.postprocess()` archives VASP logs before updating POSCAR and saves the relaxed structure as `POSCAR` and a named `.vasp` file. Standalone runs no longer generate `.cfg` automatically. Coupled CONTCAR-to-CFG transfer and the legacy explicit CFG conversion entry points require `rmc_dft`.
+- The coupled converter reads Direct and Cartesian input through `VaspPoscar` and passes equivalent structures as the same fractional coordinates. Conversion in the reverse direction uses the original `cfg2poscar()` routine in `rmc_util.util`.
+- The standalone runner archives the run and updates POSCAR together when `postprocess_mode=True`. If no archive destination is supplied, it selects the next log number. For coupled runs, `rmc_dft` assigns the archive number and destination. [Usage guide](docs/en/usage.md)
+
+### Migrating from v0.0.10
+
+- The standalone launcher leaves archived output and next-run POSCAR generation disabled by default. With `postprocess_mode=True`, it archives the input POSCAR first, then saves CONTCAR to the next POSCAR and a named .vasp file. Use `Vasp.backup()` for archiving alone and the `rmc_dft` converter when a CFG is needed for RMC.
+- Standalone VASP numbering uses the `logN_dft` history. The sequence shared by RMC and DFT belongs to `rmc_dft`. Keep a separate copy of `vasp_init.py` if needed, since the inherited backup list does not include that standalone init file.
+- Local checks confirmed that equivalent Direct and Cartesian inputs produce the same CFG in the coupled workflow and that VASP receives the updated POSCAR after RMC is interrupted. The interruption and restart checks used mock engines.
+
 ## v0.0.10 - 2026-12-11
 
 - Exposed coordinate conversion for a supplied lattice, lattice validation, periodic wrapping, minimum-image searches, and element-pair distance checks directly on `VaspPoscar`.

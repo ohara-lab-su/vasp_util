@@ -444,7 +444,7 @@ if __name__ == "__main__":
 
 ## 9. Structure interchange with RMC
 
-The conversion utilities connect VASP structures and RMC-related formats, including POSCAR-to-CFG and XDATCAR-to-POSCAR conversion. Preserve atom ordering, lattice information, and frame selection when exchanging structures.
+`rmc_dft` handles structure interchange. `Vasp.postprocess()` collects VASP results, archives them, and copies a nonempty CONTCAR to POSCAR and a named .vasp file.
 
 ```python
 from vasp_util.config import Config
@@ -515,3 +515,10 @@ The generated API reference covers all discovered modules, classes, methods, and
 
 Run docs/build.sh to regenerate the API pages and build the Sphinx site. Hand-written manuals are not overwritten by the API generator.
 
+## Standalone runs and the next input
+
+Set `postprocess_mode=True` in the standalone launcher to archive the run and save the relaxed structure as `POSCAR` and a named `.vasp` file. If `log_dir_vasp` is omitted, the runner selects the next number from the `logN_dft` history. To archive files only, call `Vasp.backup(log_dir=...)`. For coupled runs, `rmc_dft` assigns the shared archive numbers.
+
+For the next standalone run, supply the desired POSCAR and init settings and launch again. Use `rmc_dft` to switch numbered VASP inputs while a coupled job is running or to alternate with RMC.
+
+Archiving copies the input POSCAR to the same log directory before replacing the working copy. The inherited archive list includes `rmc_vasp_init.py`, so keep a separate copy of standalone `vasp_init.py` or a numbered init when needed. In coupled runs, `rmc_dft` creates the CFG for the next stage.

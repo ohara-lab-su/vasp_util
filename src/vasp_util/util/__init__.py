@@ -17,7 +17,6 @@ from vasp_util.util.poscar2cfg import (
     vasp2cfg,
     poscar2cfg,
     contcar2cfg,
-    convert_to_cfg,
 )
 
 from vasp_util.util.copy_contcar_to_vasp import copy_contcar_to_vasp

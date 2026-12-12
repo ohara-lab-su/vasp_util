@@ -233,32 +233,7 @@ Returns:
 def postprocess(self, log_dir: Optional[str]=None, cfg_name: Optional[str]=None) -> bool
 ```
 
-**既存 docstring（原文）**
-
-```text
-後処理
-
-1) DATA-collect
-2) BACKUP
-3) CONTCAR --> POSCAR
-4) CONTCAR --> CFG (for RMC_POT)
-
-
-Args:
-    log_dir (str): VASP_log_dir_name デフォルトは config() から dft_log_dir を取得
-    cfg_name (str): POSCAR -> cfg_name.cfg (デフォルトは config() から cfg_name を取得する)
-
-Returns:
-    bool:
-```
-
-**呼び出す関数・メソッド（静的抽出）:** `os.path.exists`, `os.path.getsize`, `self._logger.error`, `self._logger.info`, `self._vasp_log.backup_result`, `self._vasp_log.collect_result`, `self.contcar2cfg`, `shutil.copyfile`
-
-**return 式（静的抽出）:** `True`; `False`
-
-**主な条件分岐（静的抽出）:** `log_dir is None`; `cfg_name is None`; `not os.path.exists('CONTCAR') or os.path.getsize('CONTCAR') == 0`
-
-**ソース位置:** L329–L382（添付版）。
+`postprocess()` は結果を収集し、有効な `CONTCAR` を `POSCAR` と `<cfg_name>.vasp` にコピーします。コピーの前に `backup(log_dir=...)` でログと結果を退避します。`log_dir` を省略すると設定の `dft_log_dir` を使います。連成時の CFG への変換は RMC_DFT が担当します。
 
 ### `backup`
 
@@ -384,20 +359,6 @@ Returns:
 **return 式（静的抽出）:** `True`
 
 **ソース位置:** L587–L608（添付版）。
-
-### `convert_to_cfg`
-
-```python
-@staticmethod
-```
-
-**既存 docstring:** なし（以下はコード構造からの機械的抽出であり、仕様を保証しません）。
-
-**呼び出す関数・メソッド（静的抽出）:** `convert_to_cfg`
-
-**return 式（静的抽出）:** `True`
-
-**ソース位置:** L611–L615（添付版）。
 
 ### `contcar2cfg`
 

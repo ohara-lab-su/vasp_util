@@ -28,9 +28,6 @@ import os
 import optparse
 import logging
 
-# from numpy import *
-import numpy as np
-
 try:
     from x_logger import XLogger
 except Exception as e:
@@ -43,25 +40,28 @@ def contcar2cfg(
     cfg_name: str,
     logger: Optional[Any] = None,
 ):
-    """
-    2025.10.29 update CONTCAR タイプ対応
-    コア部分を分離
+    """作業ディレクトリの CONTCAR から RMC_POT の CFG を作る。
+
+    2025.10.29 に CONTCAR に対応し、POSCAR 形式の読み込みと CFG 出力を共通化した。
+
+    従来の呼び出しを受け付け、rmc_dft.util.poscar2cfg.contcar2cfg() に委譲する。
+    この関数を使うには rmc_dft のインストールが必要。
 
     Args:
-        cfg_name (str):  CFG 保存用の名前
-        logger (str):
+        cfg_name: 出力ファイル <cfg_name>.cfg の基底名。
+        logger: 入出力ファイル名を記録するロガー。省略時は標準ロガーを使う。
 
     Returns:
+        CFG の書き出しに成功すると True、入力が見つからないか読み込めない場合は False。
 
+    Raises:
+        ValueError: 入力の格子、倍率、座標または原子数の記述が不正な場合。
+        OSError: 出力 CFG を開くか書くことができない場合。
     """
-    if logger is None:
-        # logger = XLogger(logger_name="contcar2cfg")
-        logger = logging.getLogger("contcar2cfg")
+    from rmc_dft.util.poscar2cfg import contcar2cfg
 
-    logger.info(f"INPUT file name : CONTCAR")
-    logger.info(f"OUTPUT file name: {cfg_name}.cfg")
+    return contcar2cfg(cfg_name=cfg_name, logger=logger)
 
-    return convert_to_cfg("CONTCAR", cfg_name)
 
 
 def poscar2cfg(
@@ -69,30 +69,28 @@ def poscar2cfg(
     poscar_name: Optional[str] = None,
     logger: Optional[Any] = None,
 ) -> bool:
-    """
-    2025.10.29 update CONTCAR タイプ対応
-    コア部分を分離
+    """POSCAR 形式のファイルから RMC_POT の CFG を作る。
+
+    Direct と Cartesian を読み込み、原子の型順を保って CFG に出力する。
+
+    従来の呼び出しを受け付け、rmc_dft.util.poscar2cfg.poscar2cfg() に委譲する。
+    この関数を使うには rmc_dft のインストールが必要。
 
     Args:
-        cfg_name (str): CFG 保存用の名前
-        poscar_name (str):
-        logger (Any):
+        cfg_name: 出力ファイル <cfg_name>.cfg の基底名。
+        poscar_name: 入力ファイル名。省略すると作業ディレクトリの POSCAR。
+        logger: 入出力ファイル名を記録するロガー。省略時は標準ロガーを使う。
 
     Returns:
+        CFG の書き出しに成功すると True、入力が見つからないか読み込めない場合は False。
 
+    Raises:
+        ValueError: 入力の格子、倍率、座標または原子数の記述が不正な場合。
+        OSError: 出力 CFG を開くか書くことができない場合。
     """
-    if logger is None:
-        # logger = XLogger(logger_name="contcar2cfg")
-        logger = logging.getLogger("contcar2cfg")
+    from rmc_dft.util.poscar2cfg import poscar2cfg
 
-    if poscar_name is None:
-        poscar_name = "POSCAR"
-
-    logger.info(f"== poscar2cfg(poscar_name={poscar_name}, cfg_name={cfg_name})")
-    logger.info(f"INPUT file name : {poscar_name}")
-    logger.info(f"OUTPUT file name: {cfg_name}.cfg")
-
-    return convert_to_cfg(f"{poscar_name}", cfg_name)
+    return poscar2cfg(cfg_name=cfg_name, poscar_name=poscar_name, logger=logger)
 
 
 def vasp2cfg(
@@ -100,216 +98,28 @@ def vasp2cfg(
     cfg_name: str = None,
     logger: Optional[Any] = None,
 ):
-    """
-    2025.10.29 update CONTCAR タイプ対応
+    """名前付きの .vasp ファイルから RMC_POT の CFG を作る。
 
-    *) poscar2cfg ではなく vasp2cfg にしているのは
-       poscar --> xxx.cfg ではなく
-       xxx.vasp --> xxx.cfg を意図しているから
+    poscar2cfg と異なり、入力は .vasp を付ける前の基底名で指定する。
 
-    Args:
-        cfg_name (str): cfg_name.vasp ファイルを読み込む(POSCAR相当)
-                        もし、cfg_name.vasp ファイルが存在しなければ
-                        CONTCAR を読み込む
-        vasp_name (str):
-        logger:
-
-    Returns:
-
-    """
-    if logger is None:
-        # logger = XLogger(logger_name="contcar2cfg")
-        logger = logging.getLogger("contcar2cfg")
-
-    if cfg_name is None:
-        cfg_name = vasp_name
-
-    logger.info(f"INPUT file name : {vasp_name}.vasp")
-    logger.info(f"OUTPUT file name: {cfg_name}.cfg")
-    poscar_name = vasp_name + ".vasp"
-
-    return convert_to_cfg(
-        poscar_name=poscar_name,
-        cfg_name=cfg_name,
-    )
-
-
-def convert_to_cfg(
-    poscar_name: str = "POSCAR",
-    cfg_name: str = "aaa",
-    logger: Optional[Any] = None,
-) -> bool:
-    """
-    name ファイルを中身 POSCAR/CONTCAR とみなして、そのファイルを cfg 形式にする
+    従来の呼び出しを受け付け、rmc_dft.util.poscar2cfg.vasp2cfg() に委譲する。
+    この関数を使うには rmc_dft のインストールが必要。
 
     Args:
-        poscar_name (str): この名前のファイルをそのまま読み込む
-        cfg_name (str): cfg_name.cfg として書き出す
-        logger (XLogger):
+        vasp_name: 入力 <vasp_name>.vasp の基底名。
+        cfg_name: 出力 CFG の基底名。省略すると vasp_name。
+        logger: 入出力ファイル名を記録するロガー。省略時は標準ロガーを使う。
 
     Returns:
+        CFG の書き出しに成功すると True、入力が見つからないか読み込めない場合は False。
 
+    Raises:
+        ValueError: 入力の格子、倍率、座標または原子数の記述が不正な場合。
+        OSError: 出力 CFG を開くか書くことができない場合。
     """
-    if logger is None:
-        # logger = XLogger(logger_name="contcar2cfg")
-        logger = logging.getLogger("contcar2cfg")
+    from rmc_dft.util.poscar2cfg import vasp2cfg
 
-    if not os.path.exists(poscar_name):
-        logger.error(f"{poscar_name} file not found")
-        return False
-
-    # def readcfg():
-    ###############################################
-    # comment
-    # ntype
-    # type_
-    # natom
-    # t1_x,t1_y,t1_z
-    # t2_x,t2_y,t2_z
-    # t3_x,t3_y,t3_z
-    # position
-
-    ###############################################
-    ## Open vasp file
-    ##
-    # tmp = open(cfg_name + ".vasp")
-    try:
-        with open(poscar_name, "r") as tmp:
-            datfile = tmp.read()
-            datlines = datfile.split("\n")
-
-    except Exception:
-        logger.error(f"Error: {poscar_name} file open failed")
-        return False
-
-    ###############################################
-    ## Read Header
-    ##
-
-    # t = datlines[7].split()
-    # natom = t[0]
-    natom = sum(list(map(int, datlines[6].split())))
-
-    # t = datlines[8].split()
-    # ntype = t[0]
-    ntype = len(list(map(int, datlines[6].split())))
-
-    ## We don't construct fixed molecule.
-    # nmoles = datlines[9]
-    # angles = datlines[10]
-
-    ###############################################
-    ## Read Lattice Vector
-    ##
-    v = datlines[2].split()
-    t1_x = float(v[0])  # lattice constant/2
-    t1_y = float(v[1])
-    t1_z = float(v[2])
-
-    v = datlines[3].split()
-    t2_x = float(v[0])
-    t2_y = float(v[1])
-    t2_z = float(v[2])
-
-    v = datlines[4].split()
-    t3_x = float(v[0])
-    t3_y = float(v[1])
-    t3_z = float(v[2])
-
-    ###############################################
-    ## Read Atoms
-    ##
-    # _lines = 17
-    # type_ = np.zeros((int(ntype) + 1))
-    # for i in range(int(ntype)):
-    #    _lines += 1
-    #    n = datlines[_lines].split()
-    #    type_[i] = n[0]
-    #    _lines += 1
-    #    tmp = datlines[_lines]
-    #    _lines += 1
-    #    tmp = datlines[_lines]
-    #    _lines += 1
-    #    tmp = datlines[_lines]
-    type_ = list(
-        map(int, datlines[6].split())
-    )  # length is different from original deffinition
-    ###############################################
-    ## Read Internal Coordinate
-    ##
-    position = np.zeros((int(natom) + 1, 3))  # final row is dummy
-    lines = 7
-    for i in range(int(natom)):
-        lines += 1
-        xyz = datlines[lines].split()
-        position[i, 0] = xyz[0]
-        position[i, 1] = xyz[1]
-        position[i, 2] = xyz[2]
-    # print position[i,0], position[i,1], position[i,2]
-
-    ###############################################
-    ## DATA convert
-    ##
-    t1_x = t1_x * 0.5
-    t1_y = t1_y * 0.5
-    t1_z = t1_z * 0.5
-
-    t2_x = t2_x * 0.5
-    t2_y = t2_y * 0.5
-    t2_z = t2_z * 0.5
-
-    t3_x = t3_x * 0.5
-    t3_y = t3_y * 0.5
-    t3_z = t3_z * 0.5
-
-    for i in range(int(natom)):
-        position[i, 0] = position[i, 0] * 2 - 1
-        position[i, 1] = position[i, 1] * 2 - 1
-        position[i, 2] = position[i, 2] * 2 - 1
-
-    ###############################################
-    ## OUTPUT for cfg
-    cfg = open(cfg_name + ".cfg", "w")
-
-    print(
-        " (Version 3 format configuration file) !file created by SimpleCfg::save !",
-        file=cfg,
-    )
-    print("comment", file=cfg)
-    print("", file=cfg)
-    print("", file=cfg)
-    print(
-        "                0               0               0 moves generated, tried, accepted",
-        file=cfg,
-    )
-    print("          0              configurations saved", file=cfg)
-    print("", file=cfg)
-    print("      %d molecules of all types" % natom, file=cfg)
-    print("          %d types of molecules " % ntype, file=cfg)
-    print("          1 is the largest number of atoms in a molecule ", file=cfg)
-    print("          0 Euler angles are provided ", file=cfg)
-    print(" ", file=cfg)
-    print("          F (box is cubic)	", file=cfg)
-    print("            Defining vectors are: ", file=cfg)
-    print("             %13.9f %13.9f %13.9f" % (t1_x, t1_y, t1_z), file=cfg)
-    print("             %13.9f %13.9f %13.9f" % (t2_x, t2_y, t2_z), file=cfg)
-    print("             %13.9f %13.9f %13.9f" % (t3_x, t3_y, t3_z), file=cfg)
-    print("", file=cfg)
-
-    for i in range(ntype):
-        print("       %d molecules of type  %d" % (type_[i], (i + 1)), file=cfg)
-        print("          1 atomic sites ", file=cfg)
-        print("              0.000000   0.000000   0.000000", file=cfg)
-        print("", file=cfg)
-
-    for i in range(int(natom)):
-        print(
-            " %13.9f %13.9f %13.9f" % (position[i, 0], position[i, 1], position[i, 2]),
-            file=cfg,
-        )
-
-    cfg.close()
-    return True
+    return vasp2cfg(vasp_name=vasp_name, cfg_name=cfg_name, logger=logger)
 
 
 if __name__ == "__main__":

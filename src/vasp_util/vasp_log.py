@@ -198,14 +198,20 @@ class VaspLog:
         self,
         log_dir: str = "log",
     ) -> bool:
-        """
-        Copy VASP log files to the specified directory.
+        """作業ディレクトリの VASP 入力と出力を退避する。
+
+        退避先がなければ作成する。POSCAR、INCAR、KPOINTS、OUTCAR、CONTCAR など、
+        対象リストにあり実際に存在するファイルをコピーする。
 
         Args:
-            log_dir (str): Directory to copy the log files to.
+            log_dir: 退避先。省略時は作業ディレクトリの log。
+
+        Returns:
+            コピー処理が完了すると True。
+
+        Raises:
+            OSError: 退避先の作成やファイルのコピーに失敗した場合。
         """
-        import shutil
-        import os
 
         if not os.path.exists(log_dir):
             os.makedirs(log_dir)

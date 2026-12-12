@@ -21,7 +21,6 @@ from vasp_util.util.poscar2cfg import (
     vasp2cfg,
     contcar2cfg,
     poscar2cfg,
-    convert_to_cfg,
 )
 
 # util
@@ -60,27 +59,26 @@ class Vasp:
         job_cmd: Optional[str] = None,
         make_default_input: bool = False,
     ) -> None:
-        """
-        config インスタンを与えると終わり
+        """VASP の入力管理と実行に使う設定を読み込む。
 
-        (*) 歴史的経緯で複雑になっているが、config 与えれば終わり
+        Config を渡す場合、個別に指定した実行条件を優先し、残りには Config の値を使う。
 
         Args:
-            incar_name (str): INCAR
-            kpoints_name (str): KPOINTS
-            vasp_log (VaspLog): VASP の log 解析管理 instance
-            vasp_incar (VaspIncar):
-            vasp_kpoints (VaspKpoints):
-            config (Config): 全てのインスタンスが同じ Config
-            logger (XLogger): ろがー、全てのインスタンスが同じ XLogger
-            auto_write (bool):
-            vasp_name (str): POSCAR などに関連する系の識別名（例: "aaa.vasp" or "POSCAR）
-            dft_bin (str): 実行バイナリ（例: "vasp_std"）
-            mpi_cmd (str): 例 "mpirun" (configがあればいらない)
-            mpi_flag (str): 例 "-np" (configがあればいらない)
-            num_procs (int): 並列数 (configがあればいらない)
-            job_cmd (str): ジョブ投入コマンド（None ならローカル実行）
-            make_default_input (bool): インプットファイルを自動作成(既存があるときはそっちを優先)
+            incar_name: INCAR のファイル名。
+            kpoints_name: KPOINTS のファイル名。
+            vasp_log: 結果を扱う VaspLog。省略時は作成する。
+            vasp_incar: 使用する VaspIncar。省略時は作成する。
+            vasp_kpoints: 使用する VaspKpoints。省略時は作成する。
+            config: VASP と入力管理で用いる設定。
+            logger: ログの出力先。省略時は XLogger を作成する。
+            auto_write: 入力オブジェクトに渡す自動保存の設定。
+            vasp_name: 構造の基底名。省略時は Config または POSCAR。
+            dft_bin: VASP の実行ファイル。
+            mpi_cmd: MPI の起動コマンド。
+            mpi_flag: MPI プロセス数を指定するフラグ。
+            num_procs: MPI のプロセス数。
+            job_cmd: ジョブ実行コマンド。
+            make_default_input: 存在しない既定の入力ファイルを作成する場合に True。
         """
         self._logger = logger or XLogger()
         self._config: Config = config or Config()
@@ -213,18 +211,11 @@ class Vasp:
         key: str,
         value: Any,
     ) -> None:
-        """
-        INCAR の値を設定
-
-        Example:
-            set_tag("NSW", 1)
+        """INCAR の項目を設定する。たとえば set_tag("NSW", 1)。
 
         Args:
-            key (str):
-            value (Any):
-
-        Returns:
-            None:
+            key: 設定する INCAR のタグ。
+            value: タグの値。数値は文字列に変換する。
         """
         if isinstance(value, int):
             value = str(value)
@@ -257,14 +248,12 @@ class Vasp:
         self,
         cfg_name: Optional[str] = None,
     ) -> None:
-        """
-        POSCAR から cfg を作る
+        """従来の初期化呼び出しを受け付け、初期化の開始をログに記録する。
+
+        POSCAR から CFG を作る処理は、明示的な変換メソッドから呼ぶ。
 
         Args:
-            cfg_name (str): 出力する cfg_name.cfg
-
-        Returns:
-
+            cfg_name: 従来の出力基底名の引数。現在の処理では使わない。
         """
         self._logger.info(f"[vasp] == init()")
 
@@ -278,6 +267,11 @@ class Vasp:
 
     @staticmethod
     def cat(filename: str) -> None:
+        """ファイルの内容を標準出力に表示する。見つからない場合は警告を表示する。
+
+        Args:
+            filename: 表示するファイル名。
+        """
         if os.path.exists(filename):
             with open(filename) as f:
                 print(f.read(), end="")
@@ -289,21 +283,19 @@ class Vasp:
         vasp_name: Optional[str] = None,
         element_info: Optional[Union[str, Sequence[str]]] = None,
     ) -> bool:
-        """
-        vasp 前処理
+        """作業ディレクトリに VASP の入力ファイルがそろっているか確認する。
 
-        基本的に Vasp Class は相手がなんであれ動くようにする
-        それは入力が常に VASP であることを仮定していて、
-        相手のプログラム側の postprocess or convert してから動かすことを全手とする
-
-        *) 構造変換関係は Vasp() では自動で preprocess に入れない。誤解が生じやすい
+        検査対象は INCAR、KPOINTS、POTCAR、POSCAR。異なる形式からの構造変換は呼び出し側で先に行う。
 
         Args:
-            vasp_name (str): xxx.vasp 名前における xxxに相当する名前
-            element_info (str):
+            vasp_name: 従来の構造の基底名。現在のファイル検査は固定のファイル名を使う。
+            element_info: 従来の元素情報の引数。現在のファイル検査では使わない。
 
         Returns:
-            bool:
+            必要な入力がすべて存在すると True。
+
+        Raises:
+            SystemExit: 入力が一つでも見つからない場合。終了コードは -1。
         """
         self._logger.info("[vasp] == preprocess()")
         if vasp_name is None:
@@ -331,21 +323,21 @@ class Vasp:
         log_dir: Optional[str] = None,
         cfg_name: Optional[str] = None,
     ) -> bool:
-        """
-        後処理
+        """VASP の結果を収集・退避したあと、緩和構造を VASP 形式で保存する。
 
         1) DATA-collect
         2) BACKUP
-        3) CONTCAR --> POSCAR
-        4) CONTCAR --> CFG (for RMC_POT)
+        3) CONTCAR --> POSCAR、名前付き .vasp
 
+        入力 POSCAR は更新前に退避する。連成時は rmc_dft がこの処理の後に
+        CONTCAR から次の RMC 用 CFG を作る。
 
         Args:
-            log_dir (str): VASP_log_dir_name デフォルトは config() から dft_log_dir を取得
-            cfg_name (str): POSCAR -> cfg_name.cfg (デフォルトは config() から cfg_name を取得する)
+            log_dir: 退避先。省略時は設定の dft_log_dir。
+            cfg_name: 緩和構造を保存する .vasp ファイルの基底名。
 
         Returns:
-            bool:
+            bool: CONTCAR から POSCAR と .vasp を作成できた場合は True。
         """
         self._logger.info("[vasp] == postprocess()")
 
@@ -354,14 +346,16 @@ class Vasp:
         self._logger.info(f"[vasp] log_dir(VASP)={log_dir})")
 
         if cfg_name is None:
-            cfg_name = self._config.cfg_name
+            cfg_name = getattr(self._config, "cfg_name", None)
+        if cfg_name is None:
+            cfg_name = self._config.vasp_name
         self._logger.info(f"[vasp] cfg_name={cfg_name})")
 
         # DATA-collect
         self._vasp_log.collect_result()
 
         # BACKUP-DATA
-        self._vasp_log.backup_result(log_dir=log_dir)
+        self.backup(log_dir=log_dir)
 
         if (not os.path.exists("CONTCAR")) or os.path.getsize("CONTCAR") == 0:
             self._logger.error(
@@ -375,16 +369,22 @@ class Vasp:
         # POSCAR -> cfg_name.vasp
         shutil.copyfile("POSCAR", f"{cfg_name}.vasp")
 
-        # CONTCAR -> CFG
-        self._logger.info(f"[vasp] == contcar2cfg(cfg_name={cfg_name}.cfg)")
-        self.contcar2cfg(cfg_name=cfg_name)
-
         return True
 
     def backup(
         self,
         log_dir: Optional[str] = None,
     ) -> bool:
+        """現在の VASP 結果と入力を指定したディレクトリへコピーする。
+
+        退避対象の選択とコピーは VaspLog.backup_result() が担当する。
+
+        Args:
+            log_dir: 退避先のディレクトリ。省略すると設定の dft_log_dir。
+
+        Returns:
+            コピー処理を終えると True。
+        """
         if log_dir is None:
             log_dir = self._config.dft_log_dir
 
@@ -414,9 +414,9 @@ class Vasp:
             mode (str): "local" dft_bin
                         "mpi" mpi_cmd + mpi_flag + num_procs + dft_bin
                         "job" job_cmd + dft_bin
-            job_cmd (str): ジョブコマンド(mode=job時に使う)
-                        　　優先順番
-                           instance(job_cmd=xxx)< set_job_cmd(xxx) < run(job_cmd=xxx)
+            job_cmd (str): mode が job のときに使うジョブコマンド。
+                優先順は、インスタンス作成時の指定、set_job_cmd() での指定、
+                run() の引数での指定の順に高くなる。
             blocking (bool):  subprocessをブロッキングで起動(default: True)
 
         Returns:
@@ -561,6 +561,11 @@ class Vasp:
         self,
         job_cmd: Optional[str] = None,
     ):
+        """VASP のジョブ実行コマンドをインスタンスと設定に反映する。
+
+        Args:
+            job_cmd: ジョブ実行コマンド。None の場合は既存値を保つ。
+        """
         if job_cmd is not None:
             self.job_cmd = job_cmd
             self._config.job_cmd = job_cmd
@@ -575,6 +580,16 @@ class Vasp:
         element_info: Optional[Union[str, Sequence[str]]] = None,
         logger: Optional[XLogger] = XLogger(),
     ) -> bool:
+        """POSCAR に元素記号を付けて VASP5 形式に整える。
+
+        Args:
+            poscar_name: 処理する POSCAR のファイル名。
+            element_info: 元素ブロック順の記号情報。省略すると設定の element_info。
+            logger: 変換ログの出力先。
+
+        Returns:
+            変換処理の成否。
+        """
         if element_info is None:
             element_info = self._config.element_info
         return ensure_vasp5_format(
@@ -588,15 +603,14 @@ class Vasp:
         elements: List[str],
         output: str = "POTCAR",
     ) -> bool:
-        """
-        VaspPotcarBuilder クラスを使って POTCAR を生成
+        """VaspPotcarBuilder を使って POTCAR を生成する。
 
         Args:
-            elements (list):  Li Mn O など
-            output (str): ディクトリ付きならば bb/POTCAR などと書けばいい
+            elements: POTCAR に含める元素順の記号。
+            output: ビルダーに渡すファイル名。ディレクトリを含む指定も渡せる。
 
         Returns:
-
+            ビルダーの実行が完了すると True。
         """
         # builder = VaspPotcarBuilder("~/potpaw_PBE.64")
         # path = Path(output).expanduser()
@@ -607,13 +621,6 @@ class Vasp:
         # builder.build(elements, output=str(path))
         return True
 
-    @staticmethod
-    def convert_to_cfg(
-        name: str = "aaa",
-    ) -> bool:
-        convert_to_cfg(name)
-        return True
-
     #
     # Utilities for vasp
     #
@@ -622,18 +629,21 @@ class Vasp:
         self,
         cfg_name: Optional[str] = None,
     ) -> bool:
-        """
-        convert CONTCAR to CFG
+        """CONTCAR から RMC_POT の CFG を作る従来のメソッド。
+
+        変換は rmc_dft が担当する。
 
         Args:
-            cfg_name (str):
+            cfg_name: 出力 CFG の基底名。省略すると設定の cfg_name。
 
         Returns:
-            bool:
+            例外なく変換関数から復帰すると True。このメソッドは変換関数が返す False を伝えない。
         """
 
         if cfg_name is None:
             cfg_name: str = str(self._config.cfg_name)
+
+        from rmc_dft.util.poscar2cfg import contcar2cfg
 
         self._logger.info(f"[vasp] == contcar2cfg({cfg_name})")
         contcar2cfg(cfg_name)
@@ -643,16 +653,22 @@ class Vasp:
         self,
         cfg_name: str = "aaa",
     ) -> bool:
-        """
-        Convert VASP POSCAR を RMC CFG 形式に変換する
-        POSCAR の名前は固定、aaa.cfg ファイル名に変換
+        """作業ディレクトリの POSCAR から RMC_POT の CFG を作る。
+
+        明示的に呼び出すときは rmc_dft が必要。既存の関数 poscar2cfg を使う。
 
         Args:
-            cfg_name: str = "aaa": Name of the output file without extension.
+            cfg_name: 出力ファイル <cfg_name>.cfg の基底名。
 
         Returns:
-            bool: 正しく終わったデー
+            CFG の書き出しに成功すると True、入力が見つからないか読み込めない場合は False。
+
+        Raises:
+            ValueError: 入力の格子、倍率、座標または原子数の記述が不正な場合。
+            OSError: 出力 CFG を開くか書くことができない場合。
         """
+        from rmc_dft.util.poscar2cfg import poscar2cfg
+
         self._logger.info(f"[vasp] == poscar2cfg({cfg_name})")
         # xdatcar2poscar(cfg_name)
         return poscar2cfg(cfg_name)

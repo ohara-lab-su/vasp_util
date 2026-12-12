@@ -54,8 +54,8 @@ pymatgen の機能は以前の想定以上に充実していました。その�
 - **OUTCAR** — `VaspOutcar` は電子反復とイオンステップごとのエネルギー（TOTEN、entropy
   を除いたエネルギー、sigma→0）、位置、力、原子別・全体の磁気モーメントを抽出します。終了判定に通らない OUTCAR は読み込み時に例外になります。
 - **実行・結果管理** — `Vasp` は入力の準備、INCAR/KPOINTS の設定、ローカル・MPI・ジョブコマンドによる実行、計算結果の収集とバックアップ、CONTCAR
-  の引き継ぎ、CFG 変換をまとめます。`VaspLog` は通常ファイルと `.gz` を考慮したログのコピー・整理などを担当します。
-- **RMC_POT との受け渡し** — `poscar2cfg` 系は POSCAR/CONTCAR 相当のファイルを RMC_POT の CFG に変換します。CFG
+  からの緩和構造の引き継ぎをまとめます。`VaspLog` は通常ファイルと `.gz` を考慮したログのコピー・整理などを担当します。
+- **RMC_POT との受け渡し** — `rmc_dft` をインストールすると、既存の `poscar2cfg` 系の入口から POSCAR/CONTCAR 相当のファイルを RMC_POT の CFG に変換します。CFG
   のセルベクトルには元の半分、原子座標には `2f−1` の変換を適用する、形式固有の処理です。XDATCAR
   からの構造取り出し、VASP4形式からVASP5形式への補助変換も含まれます。
 
@@ -89,7 +89,7 @@ pymatgen の機能は以前の想定以上に充実していました。その�
 - **配置コマンド (`src/vasp_util/install.py`)**：インストール済みの雛形を作業ディレクトリへコピーします。VASPは実行しません。
 
 従来の単独実行コードにあった富岳向けの `sleep 5` と `ls -la ./` は起動スクリプト側に維持しています。不要な環境では作業ディレクトリ側で変更できます。
-`log_dir_vasp=None`、`run_mode=None`、`postprocess_mode=True` など、デフォルト引数も明示します。
+`log_dir_vasp=None`、`run_mode=None`、`postprocess_mode=False` など、デフォルト引数も明示します。
 
 ### 編集用ファイルの配置
 
@@ -113,7 +113,17 @@ vasp_util install --force
 
 ## 利用上の注意
 
-POSCAR/CFG 変換の一部には入力行の配置や Direct 座標を前提とする処理があります。また、MD
+`rmc_dft` の POSCAR→CFG 変換は、`VaspPoscar` で Direct と Cartesian の両方を読み込みます。MD
 ステップ間の変位は同じサイト番号が同じ原子に対応することを前提とし、複数ステップにわたる非折り返し軌跡を自動復元するものではありません。解析結果を利用する際は、対象ファイルとセル条件に適した処理であることを確認してください。
 
 API と使用例は [ドキュメント](https://ohara-lab-su.github.io/vasp_util/) を参照してください。
+
+## 単独計算と次回の入力
+
+POSCAR・CONTCAR の読み込みは `VaspPoscar` に集約しました。Cartesian 入力は格子と座標に倍率を適用し、既存の `conv_cartesian_to_direct()` で分率座標に変換します。RMC-DFT はこの結果を使い、`rmc_dft.util.poscar2cfg` にある従来の式と書式で CFG を出力します。VASP の単独運用では `Vasp.run()` が計算を実行し、結果を退避して次回用の構造を保存する場合は `Vasp.postprocess()` を明示的に使います。
+
+単独実行で退避して次回用 `POSCAR` と名前付き `.vasp` を作る場合は、起動スクリプトで `postprocess_mode=True` を指定します。退避先の `log_dir_vasp` を省略すると`logN_dft` の履歴から次の番号を選びます。退避だけを行う場合は `Vasp.backup(log_dir=...)` を呼びます。連成ログの採番は `rmc_dft` が担当します。
+
+退避は計算に使った `POSCAR` を更新前に保存します。単独起動で読み込む `vasp_init.py` は既定の退避対象に含まれません。
+
+[単独実行・継続ガイド](docs/ja/usage.md)

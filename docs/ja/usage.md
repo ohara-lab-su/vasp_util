@@ -455,7 +455,7 @@ if __name__ == "__main__":
 
 ## 9. RMC との構造受け渡し
 
-`Vasp` には `contcar2cfg()`、`poscar2cfg()`、`convert_to_cfg()`、`xdatcar2poscar()`、`ensure_vasp5_format()` などの変換インターフェースがあります。これらは `vasp_util.util` 以下の実装を呼び出します。**今回提示されたソースには該当ユーティリティ本体の一部が含まれていないため、変換後の詳細仕様・全引数・出力形式は未検証です**。
+`Vasp` の `poscar2cfg()` と `contcar2cfg()` は、明示的な CFG 変換の互換入口です。変換本体は `rmc_dft.util.poscar2cfg` が担当するため、実行には `rmc_dft` を用意します。VASP 形式内の操作には `xdatcar2poscar()` や `ensure_vasp5_format()` を使用します。
 
 ```python
 from vasp_util.config import Config
@@ -474,7 +474,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`postprocess(log_dir=..., cfg_name=...)` はログ収集・バックアップ後に、`CONTCAR` が存在し空でない場合に `CONTCAR → POSCAR`、`POSCAR → <cfg_name>.vasp`、`CONTCAR → CFG` を実行します。**`POSCAR` を上書きするため、元の入力構造を保持したい場合は先にバックアップしてください**。また `cfg_name` 省略時は `config.cfg_name` を参照しますが、今回提示された `Config` クラスの宣言部分には `cfg_name` が見当たりません。したがって、以下のように明示するのが安全です。
+`postprocess(log_dir=..., cfg_name=...)` は結果収集とログ退避のあと、`CONTCAR` が存在し空でない場合に `CONTCAR → POSCAR` と `POSCAR → <cfg_name>.vasp` を行います。連成計算で CONTCAR から CFG を作る処理は `rmc_dft` が担当します。**`POSCAR` を上書きするため、元の入力構造を保持したい場合は先にバックアップしてください**。`cfg_name` を省略した場合は、連成設定の `config.cfg_name` または単独設定の `config.vasp_name` を使います。
 
 ```python
 from vasp_util.config import Config
@@ -520,14 +520,22 @@ if __name__ == "__main__":
 
 ## 11. API リファレンスとの対応
 
-詳細なシグネチャと docstring は [API リファレンス](api_reference.md) に掲載します。主な実装モジュールは `vasp_util.vasp`、`vasp_util.vasp_incar`、`vasp_util.vasp_kpoints`、`vasp_util.vasp_poscar`、`vasp_util.vasp_poscar_analyzer`、`vasp_util.vasp_outcar`、`vasp_util.vasp_potcar`、`vasp_util.vasp_log`、`vasp_util.config` です。利用例と実装が食い違う場合は、実際にインストールしたバージョンのソースを優先してください。
+詳細なシグネチャと docstring は [API リファレンス](api/index.md) に掲載します。主な実装モジュールは `vasp_util.vasp`、`vasp_util.vasp_incar`、`vasp_util.vasp_kpoints`、`vasp_util.vasp_poscar`、`vasp_util.vasp_poscar_analyzer`、`vasp_util.vasp_outcar`、`vasp_util.vasp_potcar`、`vasp_util.vasp_log`、`vasp_util.config` です。利用例と実装が食い違う場合は、実際にインストールしたバージョンのソースを優先してください。
 
 
 ## 全メソッド・関数の参照先
 
-使用例で紹介していないメソッドも含め、添付された実装の全クラス・関数の一覧と自動生成リファレンスを [API Reference](api_reference) に収録しています。
+使用例で紹介していないメソッドも含め、添付された実装の全クラス・関数の一覧と自動生成リファレンスを [API Reference](api/index.md) に収録しています。
 
 
 ## 全 API の確認と保守
 
-本ページは利用例です。全メソッドのシグネチャ、既存の説明、実装から抽出した return 式・例外・条件分岐は [API Reference](api_reference.md) を参照してください。API ページは `docs/generate_api.py` により再生成します。
+本ページは利用例です。全メソッドのシグネチャ、既存の説明、実装から抽出した return 式・例外・条件分岐は [API Reference](api/index.md) を参照してください。API ページは `docs/generate_api.py` により再生成します。
+
+## 単独計算と次回の入力
+
+単独実行で退避して次回用 `POSCAR` と名前付き `.vasp` を作る場合は、起動スクリプトで `postprocess_mode=True` を指定します。退避先の `log_dir_vasp` を省略すると`logN_dft` の履歴から次の番号を選びます。退避だけを行う場合は `Vasp.backup(log_dir=...)` を呼びます。連成ログの採番は `rmc_dft` が担当します。
+
+単独で次の計算を始めるときは、使用する POSCAR と init の条件を用意して再度起動します。通し番号で VASP の入力条件を実行中に切り替える運用や RMC との交互実行は `rmc_dft` を使います。
+
+退避する場合は入力 POSCAR が更新前に同じログへコピーされます。退避リストは統合起動の `rmc_vasp_init.py` を対象とするため、単独の `vasp_init.py` や番号付き init は別途保存してください。連成時の CFG 生成と次の段階への受け渡しは `rmc_dft` が担当します。
