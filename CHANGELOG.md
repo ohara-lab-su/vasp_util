@@ -7,6 +7,15 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/en/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
 
+## v0.1.1 - 2026-12-18
+
+- Standardized type annotations on `typing` types for template installation,
+  input lines in `VaspIncar`, and the return value of
+  `VaspPoscarAnalyzer.scan_md_series_for_jumps()`. The installer also dropped
+  the future import for postponed annotations.
+- Commands, calculation results, return values, the Python 3.10 minimum, and
+  dependencies are unchanged. Existing scripts need no changes.
+
 ## v0.1.0
 
 ### Why this release

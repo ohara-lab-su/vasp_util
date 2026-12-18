@@ -43,7 +43,7 @@ class VaspIncar:
         self.auto_write: bool = auto_write
         self._logger: XLogger = logger or XLogger()
         self._config: Config = config or Config()
-        self._lines: list[str] = []
+        self._lines: List[str] = []
 
         # pymatgen Incar()
         self._incar: Incar = Incar()

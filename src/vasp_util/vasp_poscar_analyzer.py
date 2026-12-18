@@ -469,7 +469,7 @@ class VaspPoscarAnalyzer:
         end_site: int = 208,
         threshold: float = 4.0,
         show_non_jumps: bool = True,
-    ) -> list[tuple[int, int, Any]]:
+    ) -> List[Tuple[int, int, Any]]:
         """
         連続するMDステップ間で指定原子のジャンプを調査する（周期境界条件を考慮）。
 
