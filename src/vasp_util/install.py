@@ -1,7 +1,7 @@
 """インストール済みの雛形をカレントディレクトリに配置する。"""
 
-from __future__ import annotations
 
+from typing import Dict, List, Tuple
 import argparse
 import shutil
 import sysconfig
@@ -13,9 +13,9 @@ DISTRIBUTION_NAME: str = "vasp-util"
 SCRIPTS_RELATIVE_DIRECTORY: Path = Path("share/vasp_util/scripts")
 
 
-def find_installed_scripts() -> list[Path]:
+def find_installed_scripts() -> List[Path]:
     """インストール先と配布記録を調べ、同名の雛形を一度だけ取得する。"""
-    sources_by_name: dict[str, Path] = {}
+    sources_by_name: Dict[str, Path] = {}
     data_directory = Path(sysconfig.get_path("data"))
     installed_directory = data_directory / SCRIPTS_RELATIVE_DIRECTORY
     if installed_directory.is_dir():
@@ -41,7 +41,7 @@ def install_scripts(
     destination: Path,
     *,
     force: bool = False,
-) -> tuple[int, int]:
+) -> Tuple[int, int]:
     """雛形を配置する。forceが真のときだけ既存ファイルを上書きする。"""
     sources = find_installed_scripts()
     if not sources:

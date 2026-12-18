@@ -7,6 +7,13 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/ja/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
+## v0.1.1 - 2026-12-18
+
+- 雛形の配置、`VaspIncar` の入力行、`VaspPoscarAnalyzer.scan_md_series_for_jumps()`
+  の戻り値の型注釈を `typing` の表記に統一しました。雛形の配置処理では型注釈の遅延評価も解除しました。
+- コマンドの使い方、計算結果、戻り値は変わりません。Python 3.10 以上という条件と依存関係も
+  従来どおりで、既存スクリプトの変更は不要です。
+
 ## v0.1.0
 
 ### この版の位置づけ
