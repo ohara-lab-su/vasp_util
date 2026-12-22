@@ -1,4 +1,5 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
+# modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
 """VASP計算の起動スクリプト。計算条件は vasp_init.py で編集する。"""
 
 import subprocess
