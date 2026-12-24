@@ -154,3 +154,9 @@ Set `postprocess_mode=True` in the standalone launcher to archive the run and sa
 Archiving preserves the `POSCAR` used for the calculation before that file is updated. The default archive list does not include the standalone `vasp_init.py`.
 
 [Standalone run and continuation guide](docs/en/usage.md)
+
+**Author**
+
+K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
+
+K.OHARA (ohara@mat.shimane-u.ac.jp)

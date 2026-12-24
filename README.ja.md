@@ -127,3 +127,9 @@ POSCAR・CONTCAR の読み込みは `VaspPoscar` に集約しました。Cartesi
 退避は計算に使った `POSCAR` を更新前に保存します。単独起動で読み込む `vasp_init.py` は既定の退避対象に含まれません。
 
 [単独実行・継続ガイド](docs/ja/usage.md)
+
+**著者**
+
+K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
+
+K.OHARA (ohara@mat.shimane-u.ac.jp)
