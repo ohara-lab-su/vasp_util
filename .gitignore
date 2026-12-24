@@ -16,3 +16,4 @@ work/
 AGENTS.md
 HANDOFF*.md
 *_HANDOFF*.md
+/update_*.sh
