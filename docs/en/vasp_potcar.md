@@ -1,14 +1,18 @@
-# vasp_potcar — Source-based detailed API notes
+# Selecting and concatenating POTCAR files
 
-This page preserves the full implementation analysis supplied in the Japanese manual for `vasp_potcar`. Function signatures, source locations, call graphs, explicit exceptions, return expressions, and branch conditions are retained. Japanese source docstrings and comments are quoted verbatim rather than represented as English translations. These observations are static and are not runtime guarantees.
-
-
-Source file: `vasp_potcar(5).py`。公開・非公開の定義を含みます。以下の条件分岐、戻り値式、例外は AST から機械的に抽出したもので、実行時の挙動を検証したものではありません。
+`VaspPotcarBuilder` in `src/vasp_util/vasp_potcar.py` provides separate
+methods for looking up a potential and assembling a POTCAR file.
 
 ## class `VaspPotcarBuilder`
 
-指定された元素リストから最適なポテンシャルを選び、
-一つの POTCAR に連結して出力するクラス。
+`choose_potential(element)` returns the first file found in priority order.
+`build()` performs no such lookup. Pass the directory names under `base_dir`
+as `elements` in the order of the species in POSCAR.
+
+**Include the output filename in the path.** The argument `poscar_name`
+names the output POTCAR. `build()` opens it before reading the inputs,
+truncating an existing file. If an input is missing and the method returns
+`False`, the output may be empty or incomplete.
 
 ### `__init__`
 
@@ -86,10 +90,10 @@ Returns:
 **Source location:** L160–L203（添付版）。
 
 
-## Sphinx autodoc（ビルド時に最新ソースから生成）
+## API reference
 
 ```{eval-rst}
-.. automodule:: vasp_util.util.make_potcar
+.. automodule:: vasp_util.vasp_potcar
    :members:
    :undoc-members:
    :show-inheritance:
