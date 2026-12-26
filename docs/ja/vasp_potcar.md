@@ -1,11 +1,17 @@
-# vasp_potcar — 実装に基づく API Reference
+# POTCAR の選択と連結
 
-対象ソース: `vasp_potcar(5).py`。公開・非公開の定義を含みます。以下の条件分岐、戻り値式、例外は AST から機械的に抽出したもので、実行時の挙動を検証したものではありません。
+`src/vasp_util/vasp_potcar.py` の `VaspPotcarBuilder` には、候補を検索する
+`choose_potential()` と、指定順にファイルを連結する `build()` があります。
 
 ## class `VaspPotcarBuilder`
 
-指定された元素リストから最適なポテンシャルを選び、
-一つの POTCAR に連結して出力するクラス。
+`choose_potential(element)` は登録された候補を優先順に調べ、最初に見つかった
+POTCAR のパスを返します。`build()` はこの検索を行いません。
+`elements` には `base_dir` 直下のディレクトリ名を POSCAR の元素順に並べます。
+
+**出力先にはファイル名まで指定します。** `poscar_name` は POTCAR の出力パスです。
+`build()` は入力を読む前に出力を開くため、既存ファイルは上書きされます。
+途中の入力が見つからず `False` が返った場合は、空または途中までのファイルが残ります。
 
 ### `__init__`
 
@@ -86,7 +92,7 @@ Returns:
 ## Sphinx autodoc（ビルド時に最新ソースから生成）
 
 ```{eval-rst}
-.. automodule:: vasp_util.util.make_potcar
+.. automodule:: vasp_util.vasp_potcar
    :members:
    :undoc-members:
    :show-inheritance:
