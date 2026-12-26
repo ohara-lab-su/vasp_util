@@ -168,6 +168,13 @@ if __name__ == "__main__":
     main()
 ```
 
+Each tuple gives the element, site number within that element, global
+atom number, distance and Cartesian displacement. Site and atom numbers
+start at one. With `cutoff_distance`, all sites within that distance are
+returned in ascending distance order, even if there are more than
+`max_neighbors`. The search uses the shortest periodic displacement
+even when `pbc=False`.
+
 ## 3. Comparing atomic displacements between structures
 
 Compare corresponding atoms in two POSCAR structures to analyze displacement vectors and jump events. Meaningful comparisons require compatible atom counts and ordering. Apply PBC when displacements may cross a cell boundary.
@@ -342,6 +349,11 @@ if __name__ == "__main__":
     main()
 ```
 
+Check the files before assembling the potential. `choose_potential()` looks
+up preferred variants such as `Li_sv`, but `build()` reads
+`base_dir/<element>/POTCAR` directly. Printing the preferred variant does
+not change the file that goes into the combined POTCAR.
+
 ## 7. Analyzing OUTCAR SCF and ionic-relaxation histories
 
 VaspOutcar parses the electronic and ionic output history, including free energy, energy without entropy, extrapolated sigma→0 energy, atomic positions, and forces. The implementation expects a finished OUTCAR and may raise an exception for incomplete output.
@@ -457,6 +469,11 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 ```
+
+In MPI mode, `run()` assembles the launcher, process flag, process count
+and VASP executable. In job mode, it passes `job_cmd` as a single executable
+name. A string such as `qsub job.sh` is not split into a command and a
+script argument.
 
 ## 9. Structure interchange with RMC
 
