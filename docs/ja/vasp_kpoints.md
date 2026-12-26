@@ -1,6 +1,18 @@
-# vasp_kpoints — 実装に基づく API Reference
+# KPOINTS の分割数とシフト
 
-対象ソース: `vasp_kpoints(4).py`。公開・非公開の定義を含みます。以下の条件分岐、戻り値式、例外は AST から機械的に抽出したもので、実行時の挙動を検証したものではありません。
+`VaspKpoints.set_grid(kx, ky, kz)` には逆格子の各方向の分割数を指定します。
+対称性による縮約前の点数は
+
+$$
+N_k = k_x k_y k_z
+$$
+
+です。例えば `set_grid(4, 4, 2)` では32点です。`set_mode()` と
+`set_shift()` は点の配置を変えます。対称性を考慮して実際に計算する点数は
+VASP が出力する IBZKPT で確認できます。
+
+公開メソッドと内部処理の記述は `src/vasp_util/vasp_kpoints.py` に対応します。
+末尾の API リファレンスには公開メソッドの引数と戻り値を掲載しています。
 
 ## class `VaspKpoints`
 
@@ -313,8 +325,10 @@ Returns:
 
 ## Sphinx autodoc（ビルド時に最新ソースから生成）
 
-```{automodule} vasp_util.vasp_kpoints
-:members:
-:undoc-members:
-:show-inheritance:
+```{eval-rst}
+.. automodule:: vasp_util.vasp_kpoints
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
 ```

@@ -1,9 +1,19 @@
-# vasp_kpoints — Source-based detailed API notes
+# KPOINTS mesh and shift
 
-This page preserves the full implementation analysis supplied in the Japanese manual for `vasp_kpoints`. Function signatures, source locations, call graphs, explicit exceptions, return expressions, and branch conditions are retained. Japanese source docstrings and comments are quoted verbatim rather than represented as English translations. These observations are static and are not runtime guarantees.
+`VaspKpoints.set_grid(kx, ky, kz)` sets the subdivisions along the three
+reciprocal lattice vectors. The full mesh contains
 
+$$
+N_k = k_x k_y k_z
+$$
 
-Source file: `vasp_kpoints(4).py`。公開・非公開の定義を含みます。以下の条件分岐、戻り値式、例外は AST から機械的に抽出したもので、実行時の挙動を検証したものではありません。
+points before symmetry reduction. For example, `set_grid(4, 4, 2)` gives
+32 points. Use `set_mode()` and `set_shift()` to change their positions.
+Check IBZKPT for the irreducible points used by VASP.
+
+The public methods and internal operations correspond to
+`src/vasp_util/vasp_kpoints.py`. The API reference at the end lists the
+arguments and return values of public methods.
 
 ## class `VaspKpoints`
 
@@ -316,8 +326,10 @@ Returns:
 
 ## Sphinx autodoc（ビルド時に最新ソースから生成）
 
-```{automodule} vasp_util.vasp_kpoints
-:members:
-:undoc-members:
-:show-inheritance:
+```{eval-rst}
+.. automodule:: vasp_util.vasp_kpoints
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
 ```

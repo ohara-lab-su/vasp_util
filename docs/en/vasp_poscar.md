@@ -625,8 +625,10 @@ Returns:
 
 ## Sphinx autodoc（ビルド時に最新ソースから生成）
 
-```{automodule} vasp_util.vasp_poscar
-:members:
-:undoc-members:
-:show-inheritance:
+```{eval-rst}
+.. automodule:: vasp_util.vasp_poscar
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
 ```
