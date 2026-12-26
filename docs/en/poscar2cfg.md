@@ -12,8 +12,10 @@
 
 Use VASP5-format input with an element-symbol line. The input can use Direct or Cartesian coordinates. The CFG type numbering and atom order follow the POSCAR element blocks. These functions return `True` on success or `False` when the input cannot be opened. Invalid input and output errors raise exceptions.
 
-```{automodule} vasp_util.util.poscar2cfg
-:members:
-:undoc-members:
-:show-inheritance:
+```{eval-rst}
+.. automodule:: vasp_util.util.poscar2cfg
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
 ```

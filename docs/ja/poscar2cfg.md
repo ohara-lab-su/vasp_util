@@ -12,8 +12,10 @@ POSCAR・CONTCAR の読み込みは `VaspPoscar` に集約しました。Cartesi
 
 入力は元素記号行を含む VASP5 形式で、Direct と Cartesian のどちらも使えます。 CFG の型番号と原子順は POSCAR の元素ブロック順に対応します。各関数は成功時に `True`、入力を開けない場合に `False` を返します。入力形式の異常や出力エラーは例外になります。
 
-```{automodule} vasp_util.util.poscar2cfg
-:members:
-:undoc-members:
-:show-inheritance:
+```{eval-rst}
+.. automodule:: vasp_util.util.poscar2cfg
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
 ```

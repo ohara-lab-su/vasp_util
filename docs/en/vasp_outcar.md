@@ -406,8 +406,10 @@ OUTCAR が正常終了しているかどうかを返す。
 
 ## Sphinx autodoc（ビルド時に最新ソースから生成）
 
-```{automodule} vasp_util.vasp_outcar
-:members:
-:undoc-members:
-:show-inheritance:
+```{eval-rst}
+.. automodule:: vasp_util.vasp_outcar
+   :members:
+   :undoc-members:
+   :show-inheritance:
+   :no-index:
 ```
