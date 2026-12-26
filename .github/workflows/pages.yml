@@ -2,52 +2,73 @@ name: Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
+  build:
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Install dependencies
+      - name: Install documentation dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e .
           python -m pip install sphinx myst-parser sphinx-rtd-theme linkify-it-py
+          python -m pip install ase pymatgen pyyaml xlogger-py
 
-      - name: Build Sphinx
+      - name: Build documentation
         run: bash docs/build.sh
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Check published entry points
+        working-directory: docs/_build/html
+        run: |
+          for page in index.html en/index.html ja/index.html; do
+            test -s "$page" || { echo "::error::Missing $page"; exit 1; }
+          done
+          touch .nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/_build/html
 
-      - name: Deploy to GitHub Pages
-        id: deployment
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # アップロード直後は成果物の一覧に反映されていない場合がある。
+      - name: Check the Pages artifact for this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for delay in 0 2 4 8 16; do
+            sleep "$delay"
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id' \
+                | grep -E '^[0-9]+$'; then
+              exit 0
+            fi
+          done
+          echo "::error::No available github-pages artifact for run $GITHUB_RUN_ID"
+          exit 1
+
+      - id: deployment
         uses: actions/deploy-pages@v4
