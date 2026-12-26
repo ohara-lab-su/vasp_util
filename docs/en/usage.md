@@ -231,6 +231,9 @@ if __name__ == "__main__":
     main()
 ```
 
+Use `check_jump_between_two_steps()` or `trace_site_motion_over_md_steps()`
+for visual inspection. For numerical analysis, use `get_jump_distance()`.
+
 ## 4. Editing INCAR
 
 VaspIncar reads and edits INCAR tags. Writing an edited INCAR changes an input file; preserve the original if reproducibility or comparison matters.
@@ -256,6 +259,11 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 ```
+
+To batch changes, pass `auto_write=False` to each `set()`, `set_tag()` and
+`remove("TAG", auto_write=False)` call, then call `write()`. The setters default
+to writing even when the constructor received `auto_write=False`.
+Use `reload()` to read edits made outside Python.
 
 ### Comparing two INCAR files
 
@@ -305,6 +313,10 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 ```
+
+Use `update(mode=..., grid=..., shift=..., comment=...)` to change several
+KPOINTS fields together. If KPOINTS is absent, construction writes a
+Monkhorst-Pack grid of (1, 1, 1) with zero shift even with `auto_write=False`.
 
 ## 6. Generating POTCAR
 
@@ -386,6 +398,10 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 ```
+
+In `get_energy(ionstep, iterstep, mode=...)`, both indices start at zero.
+Missing and out-of-range entries return `None`. The matrix uses ionic steps
+as rows and electronic iterations as columns. The flat array omits NaN padding.
 
 ## 8. Managing input and execution with Vasp
 
@@ -480,6 +496,11 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 ```
+
+`Vasp.poscar2cfg()` and `Vasp.contcar2cfg()` delegate CFG conversion to
+`rmc_dft.util.poscar2cfg` and require `rmc_dft`. For VASP files, use
+`xdatcar2poscar()` to extract a structure or `ensure_vasp5_format()` to
+prepare a VASP 5 header.
 
 ## 10. Configuration and side effects
 
