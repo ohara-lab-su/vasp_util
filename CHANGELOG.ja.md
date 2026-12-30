@@ -7,6 +7,13 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/ja/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
+## v0.1.7 (2026-12-31)
+
+- v0.1.5 の座標形式判定の変更を取り消し、v0.1.4 と同じく `poscar.is_direct` を
+  プロパティとして読む仕様に戻した。未公開の v0.1.6 の変更も含めず、POSCAR と
+  OUTCAR の読み込み、解析、ログ採番、スクリプト配置には v0.1.4 の実装を使用する。
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
 ## v0.1.5 (2026-12-30)
 
 - POSCAR ファイルが Direct 表記かどうかは `poscar.is_direct()` で判定する。

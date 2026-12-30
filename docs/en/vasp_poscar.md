@@ -157,10 +157,10 @@ Returns:
 
 **Source location:** L271–L295（添付版）。
 
-### `is_direct()`
+### `is_direct`
 
 ```python
-poscar.is_direct()
+@property
 ```
 
 **Original docstring (source language)**

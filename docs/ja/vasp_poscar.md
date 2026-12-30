@@ -154,10 +154,10 @@ Returns:
 
 **ソース位置:** L271–L295（添付版）。
 
-### `is_direct()`
+### `is_direct`
 
 ```python
-poscar.is_direct()
+@property
 ```
 
 **既存 docstring（原文）**
