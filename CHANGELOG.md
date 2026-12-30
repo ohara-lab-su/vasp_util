@@ -7,6 +7,13 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/en/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/index.en.html)
 
+## v0.1.6 (2026-12-30)
+
+- Use explicit branches and loops in POSCAR reading and neighbor analysis,
+  OUTCAR energy access, log processing, and script discovery. The input and
+  output formats are unchanged.
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
 ## v0.1.5 (2026-12-30)
 
 - Call `poscar.is_direct()` to check the coordinate mode in the input POSCAR.

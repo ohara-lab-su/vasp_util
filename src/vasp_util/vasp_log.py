@@ -127,7 +127,10 @@ class VaspLog:
         contcar_gz = contcar.with_suffix(".gz")
 
         if contcar.exists() or contcar_gz.exists():
-            src_path = contcar_gz if contcar_gz.exists() else contcar
+            if contcar_gz.exists():
+                src_path = contcar_gz
+            else:
+                src_path = contcar
             self._logger.info(f"cp {src_path.name} --> POSCAR")
             if src_path.suffix == ".gz":
                 with gzip.open(src_path, "rb") as fin, open("POSCAR", "wb") as fout:

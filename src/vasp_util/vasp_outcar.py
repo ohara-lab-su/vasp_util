@@ -363,7 +363,9 @@ class VaspOutcar:
         if self.num_ion_steps == 0:
             return np.empty((0, 0), dtype=float)
 
-        max_iter: int = int(self.iter_count.max()) if self.iter_count.size > 0 else 0
+        max_iter: int = 0
+        if self.iter_count.size > 0:
+            max_iter = int(self.iter_count.max())
         if max_iter <= 0:
             return np.empty((self.num_ion_steps, 0), dtype=float)
 

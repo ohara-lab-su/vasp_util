@@ -71,7 +71,9 @@ class VaspPoscar:
         # そのまま格子に掛けると「目標体積」の意味を取り違えるため。
         # 1値の正数は一様倍率、負数は目標セル体積（Å^3）、
         # 3値はCartesianのx, y, z成分ごとの倍率を意味する。
-        scale_values: List[float] = [float(value) for value in lines[1].split()]
+        scale_values: List[float] = []
+        for value in lines[1].split():
+            scale_values.append(float(value))
         if len(scale_values) != 1 and len(scale_values) != 3:
             raise ValueError("POSCAR scale line must contain one or three numbers")
         if not np.all(np.isfinite(scale_values)):
@@ -79,10 +81,13 @@ class VaspPoscar:
 
         # 【追加】スケール適用前の格子を保持し、体積指定の倍率算出と
         # ゼロ体積・特異格子の検出に使用する。
-        lattice_unscaled: np.ndarray = np.array(
-            [[float(x) for x in lines[i].split()] for i in range(2, 5)],
-            dtype=float,
-        )
+        lattice_rows: List[List[float]] = []
+        for row_index in range(2, 5):
+            lattice_row: List[float] = []
+            for component in lines[row_index].split():
+                lattice_row.append(float(component))
+            lattice_rows.append(lattice_row)
+        lattice_unscaled: np.ndarray = np.array(lattice_rows, dtype=float)
         if lattice_unscaled.shape != (3, 3):
             raise ValueError("POSCAR must contain three lattice vectors")
         determinant: float = float(np.linalg.det(lattice_unscaled))
@@ -94,8 +99,9 @@ class VaspPoscar:
         self._scale_factors: np.ndarray
         self._scale_specification: List[float] = scale_values.copy()
         if len(scale_values) == 3:
-            if any(value <= 0.0 for value in scale_values):
-                raise ValueError("Three POSCAR scale factors must be positive")
+            for value in scale_values:
+                if value <= 0.0:
+                    raise ValueError("Three POSCAR scale factors must be positive")
             self._scale_factors = np.array(scale_values, dtype=float)
             # 【変更】3成分指定には一意の一様倍率がない。
             # 既存のget_lattice_constant()との互換性のため、
@@ -119,9 +125,10 @@ class VaspPoscar:
 
         # element (VASP5以上ならば必ず存在する)
         # 元素記号のリスト
-        self._elements: List[str] = [
-            element.split("/", 1)[0] for element in lines[5].split()
-        ]
+        elements: List[str] = []
+        for element in lines[5].split():
+            elements.append(element.split("/", 1)[0])
+        self._elements: List[str] = elements
 
         # atomic number
         self._elements_index = list(map(int, lines[6].split()))
@@ -139,9 +146,13 @@ class VaspPoscar:
         coord_lines = lines[coord_start_line : coord_start_line + total_atoms]
 
         # 内部座標を保持
-        coords = np.array(
-            [[float(x) for x in line.split()[:3]] for line in coord_lines]
-        )
+        coord_rows: List[List[float]] = []
+        for line in coord_lines:
+            coord_row: List[float] = []
+            for component in line.split()[:3]:
+                coord_row.append(float(component))
+            coord_rows.append(coord_row)
+        coords = np.array(coord_rows)
 
         # 記録されている内部座標がどのモードなのか？ Direct ならば True
         self._is_direct = coord_mode.startswith("d")
@@ -733,11 +744,11 @@ class VaspPoscar:
         # print(
         #     f"[DEBUG] _elements[:20] = {self._elements[:20]} ... total = {len(self._elements)}"
         # )
-        return [
-            i + 1
-            for i, e in enumerate(self._atom_indices)
-            if e.strip().capitalize() == element.strip().capitalize()
-        ]
+        site_indices: List[int] = []
+        for i, atom_element in enumerate(self._atom_indices):
+            if atom_element.strip().capitalize() == element.strip().capitalize():
+                site_indices.append(i + 1)
+        return site_indices
 
     def get_element_site_indices_by_global_index(self, global_idx: int) -> int:
         """

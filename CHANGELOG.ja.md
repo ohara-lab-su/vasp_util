@@ -7,6 +7,12 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Documentation-222222?logo=githubpages&logoColor=white)](https://ohara-lab-su.github.io/vasp_util/ja/)
 [![Ohara Lab](https://img.shields.io/badge/Ohara%20Lab-Home-4B5563?logo=homeassistant&logoColor=white)](https://ohara-lab-su.github.io/)
 
+## v0.1.6 (2026-12-30)
+
+- POSCAR の読み込みと近接解析、OUTCAR のエネルギー配列、ログの整理、
+  配布スクリプトの探索で、判定と反復を明示した。入力形式と出力形式は従来どおり。
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
 ## v0.1.5 (2026-12-30)
 
 - POSCAR ファイルが Direct 表記かどうかは `poscar.is_direct()` で判定する。

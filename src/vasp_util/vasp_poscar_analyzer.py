@@ -314,7 +314,11 @@ class VaspPoscarAnalyzer:
 
         if cutoff_distance is not None:
             # 距離の閾値でフィルタ（昇順ソート済みなので[:max_neighbors]は不要）
-            return [c for c in candidates if c[3] <= cutoff_distance]
+            neighbors = []
+            for candidate in candidates:
+                if candidate[3] <= cutoff_distance:
+                    neighbors.append(candidate)
+            return neighbors
         else:
             # デフォルトは隣接原子数で取り出す
             return candidates[:max_neighbors]
@@ -453,9 +457,9 @@ class VaspPoscarAnalyzer:
         site_indices = self.poscar.get_element_site_indices(element)[
             start_site - 1 : end_site
         ]
-        jump_distances = [
-            self.get_jump_distance(other_analyzer, idx, pbc=pbc) for idx in site_indices
-        ]
+        jump_distances = []
+        for idx in site_indices:
+            jump_distances.append(self.get_jump_distance(other_analyzer, idx, pbc=pbc))
         return jump_distances
 
     @staticmethod
