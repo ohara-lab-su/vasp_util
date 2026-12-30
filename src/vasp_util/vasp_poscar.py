@@ -300,7 +300,6 @@ class VaspPoscar:
         # return delta_cartesian_pbc
         return delta_direct_pbc
 
-    @property
     def is_direct(self) -> bool:
         """
         POSCARファイルの座標形式が Direct 形式かどうかを返す。
@@ -653,7 +652,7 @@ class VaspPoscar:
         # _coords_direct にはかならず変換されて direct 座標が入っている
         return self._coords_direct[global_idx - 1]
 
-        # if self.is_direct:
+        # if self.is_direct():
         #     return self.coords_direct[global_idx]
         # else:
         #     # Cartesian座標 -> 分数座標へ変換
@@ -772,7 +771,7 @@ if __name__ == "__main__":
     print("get_elements()", poscar.get_elements())
     print("get_elements_index()", poscar.get_elements_index())
     print("get_atom_indices()", poscar.get_atom_indices())
-    print("is_direct", poscar.is_direct)
+    print("is_direct", poscar.is_direct())
     print("get_num_atoms()", poscar.get_num_atoms())
 
     # 内部座標
