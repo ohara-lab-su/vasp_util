@@ -34,10 +34,7 @@ def find_installed_scripts() -> List[Path]:
             if source.is_file() and source.name not in sources_by_name:
                 sources_by_name[source.name] = source
 
-    sources = []
-    for name in sorted(sources_by_name):
-        sources.append(sources_by_name[name])
-    return sources
+    return [sources_by_name[name] for name in sorted(sources_by_name)]
 
 
 def install_scripts(
