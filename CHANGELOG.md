@@ -9,7 +9,9 @@
 
 ## v0.1.7 (2026-12-31)
 
-- Reverted the v0.1.5 change to POSCAR coordinate checks. Read
+- Because numerous critical bugs were found in the changes made over the preceding
+  24 hours, this release reverts
+  the v0.1.5 change to POSCAR coordinate checks. Read
   `poscar.is_direct` as a property, as in v0.1.4. This release omits the
   unreleased v0.1.6 changes and uses the v0.1.4 implementations for POSCAR
   and OUTCAR parsing, analysis, log numbering and script installation.
