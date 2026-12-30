@@ -9,7 +9,8 @@
 
 ## v0.1.7 (2026-12-31)
 
-- v0.1.5 の座標形式判定の変更を取り消し、v0.1.4 と同じく `poscar.is_direct` を
+- 直前の24時間に行った一連の修正に致命的な不具合が多数見つかったため、
+  v0.1.5 の座標形式判定の変更を取り消し、v0.1.4 と同じく `poscar.is_direct` を
   プロパティとして読む仕様に戻した。未公開の v0.1.6 の変更も含めず、POSCAR と
   OUTCAR の読み込み、解析、ログ採番、スクリプト配置には v0.1.4 の実装を使用する。
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
