@@ -15,6 +15,20 @@
   `poscar.is_direct` as a property, as in v0.1.4. This release omits the
   unreleased v0.1.6 changes and uses the v0.1.4 implementations for POSCAR
   and OUTCAR parsing, analysis, log numbering and script installation.
+  The only differences between `main` just before the [v0.1.5](https://github.com/ohara-lab-su/vasp_util/pull/42)
+  update and the [v0.1.7 rollback](https://github.com/ohara-lab-su/vasp_util/pull/43) are the version
+  in `pyproject.toml` and the changelogs. The v0.1.5 tag remains in place.
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
+## v0.1.6 (2026-12-30) — unreleased
+
+We withdrew the changes below before release.
+[v0.1.7](https://github.com/ohara-lab-su/vasp_util/pull/43) restored the corresponding
+implementations from v0.1.4.
+
+- Use explicit branches and loops in POSCAR reading and neighbor analysis,
+  OUTCAR energy access, log processing, and script discovery. The input and
+  output formats are unchanged.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.5 (2026-12-30)

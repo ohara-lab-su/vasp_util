@@ -13,6 +13,18 @@
   v0.1.5 の座標形式判定の変更を取り消し、v0.1.4 と同じく `poscar.is_direct` を
   プロパティとして読む仕様に戻した。未公開の v0.1.6 の変更も含めず、POSCAR と
   OUTCAR の読み込み、解析、ログ採番、スクリプト配置には v0.1.4 の実装を使用する。
+  [v0.1.5 の変更](https://github.com/ohara-lab-su/vasp_util/pull/42)を取り込む直前の `main` と、
+  [復元版 v0.1.7](https://github.com/ohara-lab-su/vasp_util/pull/43) の差は、
+  `pyproject.toml` の版番号と変更履歴に限られる。v0.1.5 のタグも残した。
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
+## v0.1.6 (2026-12-30) — 未公開
+
+以下の変更は公開前に取り消した。[v0.1.7](https://github.com/ohara-lab-su/vasp_util/pull/43)
+では該当する処理を v0.1.4 に戻した。
+
+- POSCAR の読み込みと近接解析、OUTCAR のエネルギー配列、ログの整理、
+  配布スクリプトの探索で、判定と反復を明示した。入力形式と出力形式は従来どおり。
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.5 (2026-12-30)
